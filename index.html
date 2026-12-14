@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design Patterns in Java — A Simple Visual Guide</title>
+<meta name="claude:search" content="An interactive beginner's guide to all 23 Gang of Four design patterns in Java. Readers filter and search pattern cards, open tabs with simple explanations, UML-style class diagrams and Java code, then take a short quiz. Clean light and dark themes with an English and Hinglish language switch. A programming tutorial and cheat sheet for creational, structural and behavioral patterns.">
+
+<meta name="description" content="All 23 Gang of Four design patterns in Java explained simply with real-life examples, diagrams and code. Available in English and Hinglish.">
+<style>
+:root{
+  --bg:#f7f7fb; --bg2:#ffffff; --card:#ffffff; --text:#1c1d26; --muted:#5d6072; --border:#e4e5ee;
+  --accent:#4f46e5; --accent-soft:#eef0ff;
+  --c-cre:#0f9d76; --c-cre-soft:#e3f6ef;
+  --c-str:#2563eb; --c-str-soft:#e5edff;
+  --c-beh:#c2410c; --c-beh-soft:#fdeee4;
+  --node:#ffffff; --node-stroke:#9aa0b8; --line:#6b7089;
+  --code-bg:#14161f; --code-text:#e6e8f2;
+  --shadow:0 1px 2px rgba(20,20,40,.05), 0 6px 20px rgba(20,20,40,.06);
+  --radius:16px;
+}
+body.dark{
+  --bg:#0e1017; --bg2:#151823; --card:#171a26; --text:#e8e9f1; --muted:#9a9eb3; --border:#2a2e3e;
+  --accent:#8b85ff; --accent-soft:#25244a;
+  --c-cre:#34d3a4; --c-cre-soft:#123129;
+  --c-str:#6ea0ff; --c-str-soft:#172544;
+  --c-beh:#ff9a62; --c-beh-soft:#3a2216;
+  --node:#1d2130; --node-stroke:#4d5470; --line:#8e94ad;
+  --code-bg:#0a0b11; --code-text:#e6e8f2;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.6;transition:background .25s,color .25s}
+a{color:var(--accent)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+
+/* Top-right controls */
+.controls{position:fixed;top:14px;right:14px;z-index:50;display:flex;gap:8px}
+.ctrl{display:flex;align-items:center;gap:6px;border:1px solid var(--border);background:var(--bg2);color:var(--text);padding:8px 14px;border-radius:999px;font:600 14px/1 inherit;font-family:inherit;cursor:pointer;box-shadow:var(--shadow);transition:transform .15s,border-color .15s}
+.ctrl:hover{transform:translateY(-1px);border-color:var(--accent)}
+.ctrl.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* Hero */
+header.hero{padding:84px 0 40px;text-align:center;background:radial-gradient(1000px 400px at 50% -10%,var(--accent-soft),transparent 70%)}
+.tag{display:inline-block;padding:6px 14px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:13px;letter-spacing:.3px}
+h1{font-size:clamp(34px,6vw,56px);line-height:1.1;margin:18px 0 14px;letter-spacing:-1px}
+h1 .j{color:var(--accent)}
+.hero p.sub{max-width:680px;margin:0 auto;color:var(--muted);font-size:18px}
+.stats{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:30px 0 22px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 22px;min-width:130px;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:26px}
+.stat span{color:var(--muted);font-size:13px}
+nav.toc{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+nav.toc a{text-decoration:none;color:var(--text);border:1px solid var(--border);background:var(--card);padding:7px 14px;border-radius:999px;font-size:14px;font-weight:500}
+nav.toc a:hover{border-color:var(--accent);color:var(--accent)}
+
+section{padding:46px 0}
+h2{font-size:clamp(24px,3.4vw,32px);margin:0 0 8px;letter-spacing:-.4px}
+.lead{color:var(--muted);margin:0 0 24px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+.pad{padding:24px}
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);padding:14px 18px;border-radius:10px;margin:16px 0 0}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.why{padding:18px}
+.why .ico{font-size:24px}
+.why h3{margin:6px 0 4px;font-size:17px}
+.why p{margin:0;color:var(--muted);font-size:14.5px}
+
+.fam{padding:22px;cursor:pointer;border-top:5px solid var(--fc);transition:transform .15s}
+.fam:hover{transform:translateY(-3px)}
+.fam h3{margin:0 0 6px;color:var(--fc)}
+.fam p{margin:0 0 12px;color:var(--muted)}
+.fam .list{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.fam .list span{font-size:12.5px;background:var(--fs);color:var(--fc);padding:3px 9px;border-radius:999px;font-weight:600}
+.fam .go{font-weight:600;color:var(--fc);font-size:14px}
+.cre{--fc:var(--c-cre);--fs:var(--c-cre-soft)}
+.str{--fc:var(--c-str);--fs:var(--c-str-soft)}
+.beh{--fc:var(--c-beh);--fs:var(--c-beh-soft)}
+
+/* chooser */
+.chooser{margin-top:22px;padding:22px}
+.chooser h3{margin:0 0 4px}
+.chooser .q{color:var(--muted);margin:0 0 14px}
+.opts{display:flex;gap:10px;flex-wrap:wrap}
+.opt{border:2px solid var(--fc);color:var(--fc);background:transparent;padding:10px 16px;border-radius:12px;font:600 14px inherit;font-family:inherit;cursor:pointer}
+.opt:hover{background:var(--fs)}
+.chooser-out{margin-top:14px;font-weight:600;min-height:24px}
+
+/* legend */
+.legend{display:flex;flex-wrap:wrap;gap:12px 24px;padding:18px 22px;margin-top:22px}
+.legend h3{width:100%;margin:0;font-size:16px}
+.lg{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+.lg svg{flex:none}
+
+/* explorer */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.chip{border:1px solid var(--border);background:var(--card);color:var(--text);padding:8px 14px;border-radius:999px;font:600 14px inherit;font-family:inherit;cursor:pointer}
+.chip.active{background:var(--text);color:var(--bg);border-color:var(--text)}
+.chip.cre.active{background:var(--c-cre);border-color:var(--c-cre);color:#fff}
+.chip.str.active{background:var(--c-str);border-color:var(--c-str);color:#fff}
+.chip.beh.active{background:var(--c-beh);border-color:var(--c-beh);color:#fff}
+.search{flex:1;min-width:200px;border:1px solid var(--border);background:var(--card);color:var(--text);padding:10px 14px;border-radius:12px;font:15px inherit;font-family:inherit;outline:none}
+.search:focus{border-color:var(--accent)}
+.progress{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted);margin-bottom:16px}
+.bar{flex:1;max-width:260px;height:8px;background:var(--border);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--c-cre),var(--c-str),var(--c-beh));transition:width .4s}
+
+.pattern{margin-bottom:12px;overflow:hidden;border-left:5px solid var(--fc)}
+.p-head{display:flex;align-items:center;gap:14px;padding:16px 20px;cursor:pointer;user-select:none}
+.p-num{flex:none;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-weight:700;background:var(--fs);color:var(--fc)}
+.p-title{flex:1;min-width:0}
+.p-title h3{margin:0;font-size:18px}
+.p-title p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.badge{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--fs);color:var(--fc);white-space:nowrap}
+.seen{font-size:12px;color:var(--c-cre);font-weight:700}
+.chev{transition:transform .25s;color:var(--muted);font-size:18px}
+.pattern.open .chev{transform:rotate(180deg)}
+.p-body{display:none;padding:0 20px 20px}
+.pattern.open .p-body{display:block;animation:fade .3s ease}
+@keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--border);margin-bottom:16px}
+.tab{background:none;border:none;color:var(--muted);padding:10px 14px;font:600 14px inherit;font-family:inherit;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tab.active{color:var(--fc);border-bottom-color:var(--fc)}
+.pane{display:none}
+.pane.active{display:block}
+.idea-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:720px){.idea-grid{grid-template-columns:1fr}}
+.box{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.box h4{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--fc)}
+.box p,.box ul{margin:0;font-size:15px}
+.box ul{padding-left:18px}
+.box code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;background:var(--fs);color:var(--fc);padding:1px 6px;border-radius:6px}
+.full{grid-column:1/-1}
+
+.dg-wrap{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px;overflow-x:auto}
+svg.dg{display:block;width:100%;max-width:620px;margin:0 auto;height:auto;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.dg .node{fill:var(--node);stroke:var(--node-stroke);stroke-width:1.5}
+.dg .node.iface{stroke-dasharray:5 3;stroke:var(--fc)}
+.dg .node.hl{stroke:var(--fc);stroke-width:2.2}
+.dg .nt{fill:var(--text);font-size:13px;font-weight:700}
+.dg .ns{fill:var(--muted);font-size:11.5px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.dg .ni{fill:var(--fc);font-size:10.5px;font-style:italic}
+.dg .edge{stroke:var(--line);stroke-width:1.6;fill:none}
+.dg .edge.dash{stroke-dasharray:6 4}
+.dg .mk-hollow{fill:var(--node);stroke:var(--line);stroke-width:1.4}
+.dg .mk-open{fill:none;stroke:var(--line);stroke-width:1.6}
+.dg .elbl{fill:var(--fc);font-size:11px;font-weight:600;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.dg .node{transition:transform .2s}
+.dg g.n:hover .node{stroke:var(--fc);stroke-width:2.4}
+
+.code-wrap{position:relative}
+pre.code{margin:0;background:var(--code-bg);color:var(--code-text);border-radius:12px;padding:18px;overflow:auto;font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;tab-size:4}
+.copy{position:absolute;top:10px;right:10px;background:#2a2d3d;color:#e6e8f2;border:1px solid #3a3e52;border-radius:8px;padding:5px 10px;font:600 12px inherit;font-family:inherit;cursor:pointer}
+.copy:hover{background:#3a3e52}
+.k{color:#c792ea}.s{color:#c3e88d}.c{color:#7f8699;font-style:italic}.t{color:#82aaff}.n{color:#f78c6c}.a{color:#ffcb6b}
+.empty{text-align:center;color:var(--muted);padding:30px}
+
+/* cheat */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--border)}
+th{font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--accent-soft)}
+td .badge{display:inline-block}
+
+/* quiz */
+.quiz{padding:26px;max-width:720px}
+.qmeta{display:flex;justify-content:space-between;color:var(--muted);font-size:14px;margin-bottom:8px}
+.qtext{font-size:19px;font-weight:600;margin:0 0 16px}
+.qopts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.qopts{grid-template-columns:1fr}}
+.qopt{border:1.5px solid var(--border);background:var(--bg);color:var(--text);padding:12px 14px;border-radius:12px;text-align:left;font:600 15px inherit;font-family:inherit;cursor:pointer;transition:border-color .15s}
+.qopt:hover:not(:disabled){border-color:var(--accent)}
+.qopt.right{border-color:var(--c-cre);background:var(--c-cre-soft)}
+.qopt.bad{border-color:#e5484d;background:rgba(229,72,77,.12)}
+.qfb{min-height:26px;margin:14px 0 0;font-weight:600}
+.btn{background:var(--accent);color:#fff;border:none;padding:10px 20px;border-radius:12px;font:600 15px inherit;font-family:inherit;cursor:pointer;margin-top:12px}
+.btn:disabled{opacity:.4;cursor:default}
+.score{font-size:40px;font-weight:800;color:var(--accent)}
+
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.tip{padding:18px;display:flex;gap:12px}
+.tip b{font-size:22px;color:var(--accent)}
+.tip p{margin:0}
+
+footer{padding:40px 0 60px;text-align:center;border-top:1px solid var(--border);margin-top:20px}
+footer .name{font-size:20px;font-weight:700;margin:4px 0 12px}
+footer .by{color:var(--muted);font-size:14px}
+.li{display:inline-flex;align-items:center;gap:8px;background:#0a66c2;color:#fff;text-decoration:none;padding:10px 18px;border-radius:999px;font-weight:600}
+.li:hover{background:#0958a8}
+.totop{position:fixed;right:16px;bottom:16px;width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:var(--bg2);color:var(--text);font-size:18px;cursor:pointer;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .2s}
+.totop.show{opacity:1;pointer-events:auto}
+@media(max-width:600px){.controls{top:10px;right:10px}.ctrl{padding:7px 11px;font-size:13px}header.hero{padding-top:74px}.p-head{padding:14px}.badge{display:none}}
+</style>
+</head>
+<body>
+
+<div class="controls">
+  <button class="ctrl" id="langBtn" title="Switch language">🗣️ <span id="langLbl">Hinglish</span></button>
+  <button class="ctrl" id="themeBtn" title="Toggle dark mode">🌙 <span id="themeLbl">Dark</span></button>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="tag" data-t="heroTag"></span>
+    <h1>Design Patterns in <span class="j">Java</span></h1>
+    <p class="sub" data-t="heroSub"></p>
+    <div class="stats">
+      <div class="stat"><b>23</b><span data-t="stat1"></span></div>
+      <div class="stat"><b>3</b><span data-t="stat2"></span></div>
+      <div class="stat"><b>23</b><span data-t="stat3"></span></div>
+    </div>
+    <nav class="toc">
+      <a href="#basics" data-t="navBasics"></a>
+      <a href="#patterns" data-t="navPatterns"></a>
+      <a href="#cheat" data-t="navCheat"></a>
+      <a href="#quiz" data-t="navQuiz"></a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="basics">
+    <h2 data-t="whatTitle"></h2>
+    <div class="card pad">
+      <p data-t="whatP1" style="margin-top:0"></p>
+      <p data-t="whatP2"></p>
+      <div class="callout" data-t="gofNote"></div>
+    </div>
+
+    <h2 style="margin-top:40px" data-t="whyTitle"></h2>
+    <div class="grid4" style="margin-top:16px">
+      <div class="card why"><div class="ico">♻️</div><h3 data-t="why1t"></h3><p data-t="why1d"></p></div>
+      <div class="card why"><div class="ico">🗣️</div><h3 data-t="why2t"></h3><p data-t="why2d"></p></div>
+      <div class="card why"><div class="ico">🧩</div><h3 data-t="why3t"></h3><p data-t="why3d"></p></div>
+      <div class="card why"><div class="ico">🎯</div><h3 data-t="why4t"></h3><p data-t="why4d"></p></div>
+    </div>
+
+    <h2 style="margin-top:40px" data-t="famTitle"></h2>
+    <div class="grid3" style="margin-top:16px" id="families"></div>
+
+    <div class="card chooser">
+      <h3 data-t="chooseTitle"></h3>
+      <p class="q" data-t="chooseQ"></p>
+      <div class="opts">
+        <button class="opt cre" data-f="creational" data-t="chooseA1"></button>
+        <button class="opt str" data-f="structural" data-t="chooseA2"></button>
+        <button class="opt beh" data-f="behavioral" data-t="chooseA3"></button>
+      </div>
+      <div class="chooser-out" id="chooserOut"></div>
+    </div>
+
+    <div class="card legend">
+      <h3 data-t="legendTitle"></h3>
+      <div class="lg"><svg width="56" height="16"><line x1="2" y1="8" x2="42" y2="8" stroke="var(--line)" stroke-width="1.6" stroke-dasharray="6 4"/><path d="M42,2 L54,8 L42,14 Z" fill="var(--node)" stroke="var(--line)" stroke-width="1.4"/></svg><span data-t="lgImpl"></span></div>
+      <div class="lg"><svg width="56" height="16"><line x1="2" y1="8" x2="42" y2="8" stroke="var(--line)" stroke-width="1.6"/><path d="M42,2 L54,8 L42,14 Z" fill="var(--node)" stroke="var(--line)" stroke-width="1.4"/></svg><span data-t="lgExt"></span></div>
+      <div class="lg"><svg width="56" height="16"><line x1="2" y1="8" x2="52" y2="8" stroke="var(--line)" stroke-width="1.6" stroke-dasharray="6 4"/><path d="M44,3 L53,8 L44,13" fill="none" stroke="var(--line)" stroke-width="1.6"/></svg><span data-t="lgUse"></span></div>
+      <div class="lg"><svg width="56" height="16"><line x1="2" y1="8" x2="52" y2="8" stroke="var(--line)" stroke-width="1.6"/><path d="M44,3 L53,8 L44,13" fill="none" stroke="var(--line)" stroke-width="1.6"/></svg><span data-t="lgHas"></span></div>
+      <div class="lg"><svg width="56" height="20"><rect x="2" y="2" width="52" height="16" rx="5" fill="var(--node)" stroke="var(--accent)" stroke-dasharray="5 3" stroke-width="1.5"/></svg><span data-t="lgIface"></span></div>
+    </div>
+  </section>
+
+  <section id="patterns">
+    <h2 data-t="patTitle"></h2>
+    <p class="lead" data-t="patSub"></p>
+    <div class="toolbar">
+      <button class="chip active" data-filter="all" data-t="fAll"></button>
+      <button class="chip cre" data-filter="creational" data-t="famC"></button>
+      <button class="chip str" data-filter="structural" data-t="famS"></button>
+      <button class="chip beh" data-filter="behavioral" data-t="famB"></button>
+      <input class="search" id="search" type="search">
+    </div>
+    <div class="progress"><div class="bar"><i id="barFill"></i></div><span id="progressTxt"></span></div>
+    <div id="list"></div>
+  </section>
+
+  <section id="cheat">
+    <h2 data-t="cheatTitle"></h2>
+    <p class="lead" data-t="cheatSub"></p>
+    <div class="card table-wrap">
+      <table>
+        <thead><tr><th>#</th><th data-t="thPattern"></th><th data-t="thFamily"></th><th data-t="thIdea"></th></tr></thead>
+        <tbody id="cheatBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2 data-t="quizTitle"></h2>
+    <p class="lead" data-t="quizSub"></p>
+    <div class="card quiz" id="quizBox"></div>
+  </section>
+
+  <section>
+    <h2 data-t="tipsTitle"></h2>
+    <div class="tips" style="margin-top:16px">
+      <div class="card tip"><b>1</b><p data-t="tip1"></p></div>
+      <div class="card tip"><b>2</b><p data-t="tip2"></p></div>
+      <div class="card tip"><b>3</b><p data-t="tip3"></p></div>
+      <div class="card tip"><b>4</b><p data-t="tip4"></p></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="by" data-t="footerBy"></div>
+  <div class="name">Honey Sharma</div>
+  <a class="li" href="https://www.linkedin.com/in/honey-sharma-928446225/" target="_blank" rel="noopener">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>
+    <span data-t="footerConnect"></span>
+  </a>
+</footer>
+
+<button class="totop" id="toTop" aria-label="Back to top">↑</button>
+
+<script>
+/* ---------------- UI TEXT (English + Hinglish) ---------------- */
+const T = {
+en:{
+ heroTag:"A beginner-friendly visual guide",
+ heroSub:"All 23 classic (Gang of Four) design patterns explained in simple words, with real-life examples, diagrams and clean Java code.",
+ stat1:"Patterns", stat2:"Families", stat3:"Java examples",
+ navBasics:"Basics", navPatterns:"Patterns", navCheat:"Cheat Sheet", navQuiz:"Quiz",
+ whatTitle:"What is a Design Pattern?",
+ whatP1:"A <b>design pattern</b> is a proven, reusable solution to a problem that keeps coming up in software design. It is not ready-made code that you copy and paste. It is a <b>blueprint</b>: an idea that you adapt to your own program.",
+ whatP2:"Think of it like a <b>recipe</b> 🍲. A recipe for dal doesn't cook for you, but it gives you steps that always work. Design patterns are recipes for writing clean, flexible code.",
+ gofNote:"📘 These 23 patterns come from the famous 1994 book <i>Design Patterns: Elements of Reusable Object-Oriented Software</i>, written by four authors who are popularly called the <b>Gang of Four (GoF)</b>.",
+ whyTitle:"Why should you learn them?",
+ why1t:"Reusable", why1d:"Don't reinvent the wheel. These solutions have been tested for decades.",
+ why2t:"Shared language", why2d:"Say “let's use a Strategy here” and every developer knows what you mean.",
+ why3t:"Flexible code", why3d:"Code becomes easy to change and extend without breaking anything.",
+ why4t:"Interview ready", why4d:"A favourite topic in Java, LLD and system design interviews.",
+ famTitle:"The 3 families of patterns",
+ famC:"Creational", famS:"Structural", famB:"Behavioral",
+ famCd:"How objects are <b>created</b>. They hide the <code>new</code> keyword behind smarter logic.",
+ famSd:"How classes and objects are <b>joined together</b> to build bigger structures.",
+ famBd:"How objects <b>talk to each other</b> and share responsibilities.",
+ famClick:"Explore these →",
+ chooseTitle:"🤔 Which family do I need?",
+ chooseQ:"What is your problem mainly about?",
+ chooseA1:"Creating objects", chooseA2:"Combining / structuring classes", chooseA3:"How objects communicate",
+ chooseOut:"👉 Look at the <b>{f}</b> patterns. I've filtered the list for you below.",
+ legendTitle:"How to read the diagrams",
+ lgImpl:"implements an interface", lgExt:"extends a class (inheritance)", lgUse:"uses / calls / creates", lgHas:"holds a reference (has-a)", lgIface:"dashed box = interface / abstract",
+ patTitle:"Explore all 23 patterns",
+ patSub:"Filter by family, search by name, and click any card to open its explanation, diagram and code.",
+ fAll:"All", searchPh:"Search a pattern… e.g. Observer",
+ progress:"{n} of 23 explored", seen:"✓ seen",
+ tabIdea:"💡 Idea", tabDiagram:"📐 Diagram", tabCode:"☕ Java Code",
+ lblWhat:"What is it?", lblAnalogy:"Real-life example", lblWhen:"When to use", lblJdk:"Where Java itself uses it",
+ copy:"Copy", copied:"Copied ✓",
+ noResults:"No pattern found. Try another word.",
+ cheatTitle:"Cheat Sheet", cheatSub:"One line to remember each pattern. Click a row to jump to it.",
+ thPattern:"Pattern", thFamily:"Family", thIdea:"Remember it as",
+ quizTitle:"Quick Quiz", quizSub:"Pick the right pattern for each situation. Test yourself!",
+ quizQ:"Question", quizNext:"Next →", quizFinish:"See result", quizRestart:"Try again ↻",
+ quizScore:"Your score", correct:"Correct! 🎉", wrong:"Not quite. The answer is",
+ quizMsgHi:"Excellent! You really know your patterns. 🏆", quizMsgMid:"Good job! Review the ones you missed. 👍", quizMsgLo:"Keep going! Open the cards above and try again. 💪",
+ tipsTitle:"Golden rules to remember",
+ tip1:"Don't force patterns. Use one only when its problem actually shows up in your code.",
+ tip2:"Program to an <b>interface</b>, not to a concrete class.",
+ tip3:"Prefer <b>composition</b> (has-a) over <b>inheritance</b> (is-a).",
+ tip4:"Keep it simple. The simplest code that works is usually the best code.",
+ footerBy:"Created by", footerConnect:"Connect on LinkedIn",
+ langBtn:"Hinglish", themeDark:"Dark", themeLight:"Light"
+},
+hi:{
+ heroTag:"Beginners ke liye ek simple visual guide",
+ heroSub:"Saare 23 classic (Gang of Four) design patterns, bilkul aasaan bhasha mein. Har ek ke saath real-life example, diagram aur clean Java code.",
+ stat1:"Patterns", stat2:"Families", stat3:"Java examples",
+ navBasics:"Basics", navPatterns:"Patterns", navCheat:"Cheat Sheet", navQuiz:"Quiz",
+ whatTitle:"Design Pattern hota kya hai?",
+ whatP1:"<b>Design pattern</b> ek proven aur reusable solution hai un problems ka jo software design mein baar-baar aati hain. Ye copy-paste karne wala ready-made code nahi hai. Ye ek <b>blueprint</b> hai, yaani ek idea jise aap apne program ke hisaab se use karte ho.",
+ whatP2:"Isse ek <b>recipe</b> 🍲 ki tarah samjho. Dal ki recipe khud khaana nahi banati, par aapko wo steps batati hai jo hamesha kaam karte hain. Design patterns clean aur flexible code likhne ki recipes hain.",
+ gofNote:"📘 Ye 23 patterns 1994 ki famous book <i>Design Patterns: Elements of Reusable Object-Oriented Software</i> se aaye hain. Ise chaar authors ne likha tha, jinhe log <b>Gang of Four (GoF)</b> bolte hain.",
+ whyTitle:"Inhe seekhna kyun zaroori hai?",
+ why1t:"Reusable", why1d:"Wheel dobara invent mat karo. Ye solutions dashakon se test ho chuke hain.",
+ why2t:"Common language", why2d:"Bolo “yahan Strategy use karte hain” aur har developer samajh jaayega.",
+ why3t:"Flexible code", why3d:"Code ko badalna aur aage badhana aasaan ho jaata hai, kuch tootta nahi.",
+ why4t:"Interview ready", why4d:"Java, LLD aur system design interviews ka favourite topic.",
+ famTitle:"Patterns ki 3 families",
+ famC:"Creational", famS:"Structural", famB:"Behavioral",
+ famCd:"Objects kaise <b>bante hain</b>. Ye <code>new</code> keyword ko smart logic ke peeche chhupa dete hain.",
+ famSd:"Classes aur objects ko <b>jodkar</b> badi structures kaise banti hain.",
+ famBd:"Objects <b>aapas mein baat</b> kaise karte hain aur kaam kaise baant-te hain.",
+ famClick:"Inhe dekho →",
+ chooseTitle:"🤔 Mujhe kaunsi family chahiye?",
+ chooseQ:"Aapki problem mainly kis baare mein hai?",
+ chooseA1:"Objects banana", chooseA2:"Classes ko jodna / structure karna", chooseA3:"Objects ki aapas mein baat-cheet",
+ chooseOut:"👉 <b>{f}</b> patterns dekho. Neeche list maine filter kar di hai.",
+ legendTitle:"Diagrams kaise padhein",
+ lgImpl:"interface implement karta hai", lgExt:"class extend karta hai (inheritance)", lgUse:"use / call / create karta hai", lgHas:"reference rakhta hai (has-a)", lgIface:"dashed box = interface / abstract",
+ patTitle:"Saare 23 patterns explore karo",
+ patSub:"Family se filter karo, naam se search karo, aur kisi bhi card pe click karke uska idea, diagram aur code dekho.",
+ fAll:"Sab", searchPh:"Pattern search karo… jaise Observer",
+ progress:"23 mein se {n} dekh liye", seen:"✓ dekha",
+ tabIdea:"💡 Idea", tabDiagram:"📐 Diagram", tabCode:"☕ Java Code",
+ lblWhat:"Ye kya hai?", lblAnalogy:"Real-life example", lblWhen:"Kab use karein", lblJdk:"Java khud kahan use karta hai",
+ copy:"Copy", copied:"Copy ho gaya ✓",
+ noResults:"Koi pattern nahi mila. Koi aur word try karo.",
+ cheatTitle:"Cheat Sheet", cheatSub:"Har pattern yaad rakhne ke liye ek line. Row pe click karke wahan jao.",
+ thPattern:"Pattern", thFamily:"Family", thIdea:"Aise yaad rakho",
+ quizTitle:"Quick Quiz", quizSub:"Har situation ke liye sahi pattern chuno. Khud ko test karo!",
+ quizQ:"Sawaal", quizNext:"Aage →", quizFinish:"Result dekho", quizRestart:"Phir se try karo ↻",
+ quizScore:"Aapka score", correct:"Sahi jawab! 🎉", wrong:"Galat. Sahi jawab hai",
+ quizMsgHi:"Zabardast! Aapko patterns achhe se aate hain. 🏆", quizMsgMid:"Badhiya! Jo galat hue unhe ek baar revise kar lo. 👍", quizMsgLo:"Lage raho! Upar wale cards padho aur phir try karo. 💪",
+ tipsTitle:"Yaad rakhne wale golden rules",
+ tip1:"Patterns zabardasti mat thopo. Tabhi use karo jab wo problem sach mein code mein aaye.",
+ tip2:"Hamesha <b>interface</b> ke against code likho, concrete class ke against nahi.",
+ tip3:"<b>Inheritance</b> (is-a) se zyada <b>composition</b> (has-a) ko prefer karo.",
+ tip4:"Simple rakho. Jo sabse simple code kaam kare, wahi aksar best hota hai.",
+ footerBy:"Banaya hai", footerConnect:"LinkedIn pe connect karein",
+ langBtn:"English", themeDark:"Dark", themeLight:"Light"
+}};
+
+const CAT = {
+ creational:{cls:"cre", en:"Creational", hi:"Creational"},
+ structural:{cls:"str", en:"Structural", hi:"Structural"},
+ behavioral:{cls:"beh", en:"Behavioral", hi:"Behavioral"}
+};
+
+/* ---------------- PATTERN DATA ----------------
+ nodes: {id, x, y (centre), l:"Title|line2|line3", w:width, i:interface?}
+ edges: [from, to, type(impl|ext|use|has), label]
+*/
+const P = [
+/* ===== CREATIONAL ===== */
+{id:"singleton", name:"Singleton", cat:"creational",
+ en:{short:"Only ONE object, shared by everyone.",
+  what:"Makes sure a class has <b>only one object</b> in the whole application, and gives everyone a single global way to get it.",
+  analogy:"A country has only one Prime Minister at a time. Everyone who says “the PM” means the same person.",
+  when:["Logger, app configuration, cache, DB connection pool","When creating more than one object would waste memory or cause conflicts"]},
+ hi:{short:"Sirf EK object, sab use share karte hain.",
+  what:"Ye ensure karta hai ki poori application mein ek class ka <b>sirf ek hi object</b> bane, aur sabko wahi object ek global tareeke se mile.",
+  analogy:"Ek desh ka ek time par ek hi Prime Minister hota hai. Koi bhi “PM” bole, matlab wahi ek insaan.",
+  when:["Logger, app config, cache, DB connection pool ke liye","Jab ek se zyada object banana memory waste kare ya conflict kare"]},
+ jdk:"<code>Runtime.getRuntime()</code>, Spring beans (default scope)",
+ nodes:[{id:"c",x:120,y:60,l:"Client",w:120},{id:"s",x:390,y:60,l:"Logger|- static instance|- Logger()  (private)|+ getInstance()",w:200}],
+ edges:[["c","s","use","getInstance()"]],
+ code:`public class Logger {
+    private static volatile Logger instance;   // the only object
+    private Logger() { }                       // nobody outside can call new
+
+    public static Logger getInstance() {
+        if (instance == null) {                // thread-safe, lazy creation
+            synchronized (Logger.class) {
+                if (instance == null) instance = new Logger();
+            }
+        }
+        return instance;
+    }
+    public void log(String msg) { System.out.println("LOG: " + msg); }
+}
+
+// Usage
+Logger a = Logger.getInstance();
+Logger b = Logger.getInstance();
+System.out.println(a == b);   // true -> same object`},
+
+{id:"factory", name:"Factory Method", cat:"creational",
+ en:{short:"Let subclasses decide WHICH object to create.",
+  what:"Defines a method for creating an object, but lets <b>subclasses decide which class</b> to actually create. The calling code never uses <code>new</code> directly.",
+  analogy:"A delivery company: road logistics sends a <b>truck</b>, sea logistics sends a <b>ship</b>. You just say “deliver”, and the right vehicle is chosen for you.",
+  when:["When you don't know in advance which exact class you will need","When you want to add new types later without touching existing code"]},
+ hi:{short:"Subclass decide kare KAUNSA object banana hai.",
+  what:"Object banane ke liye ek method deta hai, lekin <b>kaunsi class ka object banega, ye subclasses decide</b> karti hain. Calling code kabhi direct <code>new</code> nahi likhta.",
+  analogy:"Ek delivery company: road logistics <b>truck</b> bhejti hai, sea logistics <b>ship</b>. Aap bas “deliver” bolte ho, sahi vehicle apne aap choose ho jaata hai.",
+  when:["Jab pehle se pata na ho ki exactly kaunsi class chahiye","Jab baad mein naye types add karne ho bina purana code chhede"]},
+ jdk:"<code>Calendar.getInstance()</code>, <code>NumberFormat.getInstance()</code>, <code>List.of()</code>",
+ nodes:[{id:"l",x:140,y:50,l:"Logistics|+ createTransport()",w:170,i:2},{id:"r",x:75,y:180,l:"RoadLogistics",w:120},{id:"s",x:205,y:180,l:"SeaLogistics",w:115},
+        {id:"t",x:410,y:50,l:"Transport|+ deliver()",w:140,i:1},{id:"tr",x:345,y:180,l:"Truck",w:110},{id:"sh",x:475,y:180,l:"Ship",w:110}],
+ edges:[["r","l","ext"],["s","l","ext"],["tr","t","impl"],["sh","t","impl"],["l","t","use","creates"]],
+ code:`interface Transport { void deliver(); }
+class Truck implements Transport { public void deliver() { System.out.println("Deliver by road"); } }
+class Ship  implements Transport { public void deliver() { System.out.println("Deliver by sea"); } }
+
+abstract class Logistics {
+    abstract Transport createTransport();      // <-- the factory method
+
+    void planDelivery() {
+        Transport t = createTransport();       // no "new" here!
+        t.deliver();
+    }
+}
+class RoadLogistics extends Logistics {
+    Transport createTransport() { return new Truck(); }
+}
+class SeaLogistics extends Logistics {
+    Transport createTransport() { return new Ship(); }
+}
+
+// Usage
+Logistics app = new SeaLogistics();
+app.planDelivery();   // Deliver by sea`},
+
+{id:"abstractfactory", name:"Abstract Factory", cat:"creational",
+ en:{short:"A factory of FAMILIES of related objects.",
+  what:"Creates <b>families of related objects</b> that are meant to be used together, without naming their concrete classes.",
+  analogy:"A furniture showroom: choose the “Modern” set and you get a modern chair, sofa and table that all match. Choose “Victorian” and everything is Victorian.",
+  when:["UI themes (Windows vs Mac buttons, checkboxes)","When products must always come in matching sets"]},
+ hi:{short:"Related objects ki poori FAMILY banane wali factory.",
+  what:"Aise <b>related objects ki families</b> banata hai jo saath mein use hote hain, aur unki concrete classes ka naam lene ki zaroorat nahi padti.",
+  analogy:"Furniture showroom: “Modern” set choose karo to modern chair, sofa aur table milenge jo match karte hain. “Victorian” choose karo to sab Victorian.",
+  when:["UI themes (Windows vs Mac ke buttons, checkboxes)","Jab products hamesha matching sets mein aane chahiye"]},
+ jdk:"<code>DocumentBuilderFactory</code>, <code>TransformerFactory</code> (javax.xml)",
+ nodes:[{id:"f",x:140,y:50,l:"GUIFactory|+ createButton()",w:170,i:1},{id:"wf",x:75,y:180,l:"WinFactory",w:115},{id:"mf",x:205,y:180,l:"MacFactory",w:115},
+        {id:"b",x:410,y:50,l:"Button|+ paint()",w:130,i:1},{id:"wb",x:345,y:180,l:"WinButton",w:110},{id:"mb",x:475,y:180,l:"MacButton",w:110}],
+ edges:[["wf","f","impl"],["mf","f","impl"],["wb","b","impl"],["mb","b","impl"],["f","b","use","creates"]],
+ code:`interface Button   { void paint(); }
+interface Checkbox { void paint(); }
+
+class WinButton   implements Button   { public void paint() { System.out.println("Windows button"); } }
+class MacButton   implements Button   { public void paint() { System.out.println("Mac button"); } }
+class WinCheckbox implements Checkbox { public void paint() { System.out.println("Windows checkbox"); } }
+class MacCheckbox implements Checkbox { public void paint() { System.out.println("Mac checkbox"); } }
+
+interface GUIFactory {                 // creates a whole family
+    Button createButton();
+    Checkbox createCheckbox();
+}
+class WinFactory implements GUIFactory {
+    public Button createButton()     { return new WinButton(); }
+    public Checkbox createCheckbox() { return new WinCheckbox(); }
+}
+class MacFactory implements GUIFactory {
+    public Button createButton()     { return new MacButton(); }
+    public Checkbox createCheckbox() { return new MacCheckbox(); }
+}
+
+// Usage: pick the family once, everything matches
+String os = "mac";
+GUIFactory f = os.equals("mac") ? new MacFactory() : new WinFactory();
+f.createButton().paint();     // Mac button
+f.createCheckbox().paint();   // Mac checkbox`},
+
+{id:"builder", name:"Builder", cat:"creational",
+ en:{short:"Build a complex object step by step.",
+  what:"Builds a <b>complex object step by step</b> with readable method calls, instead of one giant constructor with many parameters.",
+  analogy:"Ordering a pizza: choose size, then add cheese, then olives, then say “done”. You only pick what you want.",
+  when:["Objects with many optional fields","When a constructor like <code>new User(a, b, null, null, true, 0)</code> becomes confusing"]},
+ hi:{short:"Complex object ko step-by-step banao.",
+  what:"Ek <b>complex object ko step-by-step</b> readable method calls se banata hai, ek bade constructor ki jagah jismein bahut saare parameters ho.",
+  analogy:"Pizza order karna: pehle size choose karo, phir cheese, phir olives, phir “done”. Jo chahiye bas wahi lo.",
+  when:["Jab object mein bahut saare optional fields ho","Jab <code>new User(a, b, null, null, true, 0)</code> jaisa constructor confusing lagne lage"]},
+ jdk:"<code>StringBuilder</code>, <code>HttpRequest.newBuilder()</code>, Lombok <code>@Builder</code>",
+ nodes:[{id:"c",x:100,y:70,l:"Client",w:120},{id:"b",x:340,y:70,l:"Pizza.Builder|+ size(..)|+ cheese()|+ build()",w:170},{id:"p",x:340,y:215,l:"Pizza|(immutable)",w:150}],
+ edges:[["c","b","use","chain calls"],["b","p","use","build()"]],
+ code:`class Pizza {
+    private final String size;
+    private final boolean cheese, olives;
+
+    private Pizza(Builder b) {           // only the Builder can create Pizza
+        size = b.size; cheese = b.cheese; olives = b.olives;
+    }
+    public String toString() {
+        return size + " pizza | cheese=" + cheese + " | olives=" + olives;
+    }
+
+    static class Builder {
+        private String size = "Medium";
+        private boolean cheese, olives;
+
+        Builder size(String s) { size = s;      return this; }
+        Builder cheese()       { cheese = true; return this; }
+        Builder olives()       { olives = true; return this; }
+        Pizza build()          { return new Pizza(this); }
+    }
+}
+
+// Usage: readable and flexible
+Pizza p = new Pizza.Builder()
+                .size("Large")
+                .cheese()
+                .build();
+System.out.println(p);   // Large pizza | cheese=true | olives=false`},
+
+{id:"prototype", name:"Prototype", cat:"creational",
+ en:{short:"Create new objects by COPYING an existing one.",
+  what:"Creates new objects by <b>cloning an existing object</b> instead of building them from scratch.",
+  analogy:"Photocopying a filled form: instead of writing everything again, you copy it and change only one or two fields.",
+  when:["When creating an object is costly (DB call, heavy setup)","When you need many similar objects with small differences"]},
+ hi:{short:"Existing object ki COPY banakar naya object lo.",
+  what:"Shuru se banane ki jagah <b>existing object ko clone karke</b> naye objects banata hai.",
+  analogy:"Bhara hua form photocopy karna: sab dobara likhne ki jagah copy karo aur bas ek-do fields badlo.",
+  when:["Jab object banana mehenga ho (DB call, heavy setup)","Jab bahut saare milte-julte objects chahiye thode se differences ke saath"]},
+ jdk:"<code>Object.clone()</code>, <code>ArrayList.clone()</code>",
+ nodes:[{id:"c",x:110,y:60,l:"Client",w:120},{id:"s",x:360,y:60,l:"Shape|+ clone()",w:150},{id:"k",x:360,y:190,l:"Shape (copy)|same data, new object",w:190}],
+ edges:[["c","s","use","clone()"],["s","k","use","copies itself"]],
+ code:`class Shape implements Cloneable {
+    String color;
+    int x, y;
+
+    Shape(String color, int x, int y) {
+        this.color = color; this.x = x; this.y = y;
+    }
+
+    @Override
+    public Shape clone() {
+        try {
+            return (Shape) super.clone();      // field-by-field copy
+        } catch (CloneNotSupportedException e) {
+            throw new AssertionError();
+        }
+    }
+}
+
+// Usage
+Shape original = new Shape("red", 10, 20);
+Shape copy = original.clone();
+copy.x = 50;                                   // change only what you need
+System.out.println(original.x + " " + copy.x); // 10 50`},
+
+/* ===== STRUCTURAL ===== */
+{id:"adapter", name:"Adapter", cat:"structural",
+ en:{short:"Make two incompatible interfaces work together.",
+  what:"Acts as a <b>translator between two classes</b> whose methods don't match, so they can work together without changing either of them.",
+  analogy:"A travel plug adapter: your US laptop charger can't fit an Indian socket, so the adapter sits in between.",
+  when:["Using an old or third-party class with a different method signature","Connecting legacy code to a new system"]},
+ hi:{short:"Do mismatch interfaces ko saath mein chalao.",
+  what:"Do aisi classes ke beech <b>translator</b> ka kaam karta hai jinke methods match nahi karte, taaki dono mein koi change kiye bina wo saath kaam karein.",
+  analogy:"Travel plug adapter: US laptop ka charger Indian socket mein fit nahi hota, to adapter beech mein lagta hai.",
+  when:["Purani ya third-party class use karni ho jiska method signature alag ho","Legacy code ko naye system se jodna ho"]},
+ jdk:"<code>Arrays.asList()</code>, <code>InputStreamReader</code> (byte stream → char stream)",
+ nodes:[{id:"c",x:80,y:60,l:"Client",w:110},{id:"t",x:285,y:60,l:"IndianSocket|+ plugIn()",w:150,i:1},{id:"a",x:285,y:190,l:"SocketAdapter",w:150},{id:"u",x:465,y:190,l:"USLaptop|+ connectToUS()",w:140}],
+ edges:[["c","t","use","calls"],["a","t","impl"],["a","u","has","wraps"]],
+ code:`interface IndianSocket { void plugIn(); }        // what our code expects
+
+class USLaptop {                                   // existing class, different method
+    void connectToUSSocket() { System.out.println("Laptop is charging"); }
+}
+
+class SocketAdapter implements IndianSocket {
+    private final USLaptop laptop;
+    SocketAdapter(USLaptop laptop) { this.laptop = laptop; }
+
+    public void plugIn() {
+        laptop.connectToUSSocket();                // translate the call
+    }
+}
+
+// Usage
+IndianSocket socket = new SocketAdapter(new USLaptop());
+socket.plugIn();   // Laptop is charging`},
+
+{id:"bridge", name:"Bridge", cat:"structural",
+ en:{short:"Separate WHAT it does from HOW it's done.",
+  what:"Splits a big class into two separate hierarchies, the <b>abstraction</b> (what you control) and the <b>implementation</b> (the device that does the work), joined by a “bridge” reference.",
+  analogy:"A TV remote and a TV. Any remote (basic or smart) can work with any device (TV or radio). They change independently.",
+  when:["When you'd otherwise get a class explosion like <code>SmartTVRemote</code>, <code>BasicRadioRemote</code>…","When both sides need to grow independently"]},
+ hi:{short:"KYA karna hai aur KAISE hoga, dono alag karo.",
+  what:"Ek badi class ko do alag hierarchies mein todta hai, <b>abstraction</b> (jo aap control karte ho) aur <b>implementation</b> (device jo kaam karta hai), aur dono ko ek “bridge” reference se jodta hai.",
+  analogy:"TV remote aur TV. Koi bhi remote (basic ya smart) kisi bhi device (TV ya radio) ke saath chal sakta hai. Dono alag-alag badal sakte hain.",
+  when:["Jab warna <code>SmartTVRemote</code>, <code>BasicRadioRemote</code>… jaisi classes ka dher lag jaaye","Jab dono sides independently grow karni ho"]},
+ jdk:"JDBC: <code>DriverManager</code> works with any database <code>Driver</code>",
+ nodes:[{id:"r",x:120,y:60,l:"Remote|# device",w:140},{id:"sr",x:120,y:190,l:"SmartRemote",w:140},{id:"d",x:400,y:60,l:"Device|+ on() / off()",w:150,i:1},{id:"tv",x:335,y:190,l:"TV",w:110},{id:"ra",x:470,y:190,l:"Radio",w:110}],
+ edges:[["sr","r","ext"],["r","d","has","bridge"],["tv","d","impl"],["ra","d","impl"]],
+ code:`interface Device { void on(); void off(); }     // implementation side
+class TV implements Device {
+    public void on()  { System.out.println("TV on"); }
+    public void off() { System.out.println("TV off"); }
+}
+class Radio implements Device {
+    public void on()  { System.out.println("Radio on"); }
+    public void off() { System.out.println("Radio off"); }
+}
+
+class Remote {                                   // abstraction side
+    protected final Device device;               // <-- the bridge
+    Remote(Device d) { device = d; }
+    void power(boolean on) { if (on) device.on(); else device.off(); }
+}
+class SmartRemote extends Remote {
+    SmartRemote(Device d) { super(d); }
+    void voice(String cmd) { power(cmd.equals("on")); }
+}
+
+// Usage: any remote + any device
+new SmartRemote(new TV()).voice("on");   // TV on
+new Remote(new Radio()).power(true);     // Radio on`},
+
+{id:"composite", name:"Composite", cat:"structural",
+ en:{short:"Treat a group and a single item the same way.",
+  what:"Arranges objects in a <b>tree structure</b> and lets you treat a single item and a group of items in exactly the same way.",
+  analogy:"Folders and files on your computer. A folder can hold files or more folders, and you can ask any of them “what is your size?”",
+  when:["Tree-like data: folders, menus, org charts, UI components","When the client shouldn't care if it's one item or many"]},
+ hi:{short:"Ek item aur poore group ko same tarah treat karo.",
+  what:"Objects ko <b>tree structure</b> mein rakhta hai aur ek single item aur items ke group ko bilkul same tareeke se handle karne deta hai.",
+  analogy:"Computer ke folders aur files. Folder mein files ya aur folders ho sakte hain, aur kisi se bhi poochh sakte ho “tumhara size kitna hai?”",
+  when:["Tree jaisa data: folders, menus, org charts, UI components","Jab client ko farak na pade ki ek item hai ya bahut saare"]},
+ jdk:"<code>java.awt.Container</code> (holds other <code>Component</code>s)",
+ nodes:[{id:"i",x:270,y:55,l:"FileItem|+ getSize()",w:150,i:1},{id:"f",x:120,y:190,l:"TextFile|(leaf)",w:140},{id:"d",x:410,y:190,l:"Folder|- List<FileItem>",w:170}],
+ edges:[["f","i","impl"],["d","i","impl","contains many"]],
+ code:`import java.util.*;
+
+interface FileItem { int getSize(); }
+
+class TextFile implements FileItem {             // leaf
+    private final int size;
+    TextFile(int size) { this.size = size; }
+    public int getSize() { return size; }
+}
+
+class Folder implements FileItem {               // composite
+    private final List<FileItem> items = new ArrayList<>();
+    void add(FileItem item) { items.add(item); }
+
+    public int getSize() {
+        int total = 0;
+        for (FileItem item : items) total += item.getSize();   // same call for both!
+        return total;
+    }
+}
+
+// Usage
+Folder docs = new Folder();
+docs.add(new TextFile(100));
+docs.add(new TextFile(50));
+
+Folder root = new Folder();
+root.add(docs);
+root.add(new TextFile(30));
+System.out.println(root.getSize());   // 180`},
+
+{id:"decorator", name:"Decorator", cat:"structural",
+ en:{short:"Add extra features by WRAPPING an object.",
+  what:"Adds new behaviour to an object <b>at runtime by wrapping it</b> inside another object, without changing its class.",
+  analogy:"Ordering coffee: plain coffee, then wrap it with milk, then wrap with sugar. Each layer adds its own cost and taste.",
+  when:["When subclasses for every combination would explode (MilkSugarCoffee, MilkCoffee…)","Adding features like logging, caching or compression on the fly"]},
+ hi:{short:"Object ko WRAP karke extra features add karo.",
+  what:"Kisi object ko doosre object mein <b>wrap karke runtime pe naya behaviour</b> add karta hai, uski class badle bina.",
+  analogy:"Coffee order karna: plain coffee, phir milk ka layer, phir sugar ka layer. Har layer apna price aur taste jodti hai.",
+  when:["Jab har combination ke liye subclass banana pade (MilkSugarCoffee, MilkCoffee…)","Logging, caching, compression jaise features on-the-fly jodne ho"]},
+ jdk:"<code>new BufferedReader(new FileReader(..))</code>, <code>Collections.unmodifiableList()</code>",
+ nodes:[{id:"c",x:270,y:50,l:"Coffee|+ cost()",w:140,i:1},{id:"s",x:100,y:175,l:"SimpleCoffee",w:140},{id:"d",x:400,y:175,l:"CoffeeDecorator|# coffee",w:160,i:2},{id:"m",x:330,y:300,l:"Milk",w:110},{id:"g",x:470,y:300,l:"Sugar",w:110}],
+ edges:[["s","c","impl"],["d","c","impl","wraps a Coffee"],["m","d","ext"],["g","d","ext"]],
+ code:`interface Coffee { double cost(); String desc(); }
+
+class SimpleCoffee implements Coffee {
+    public double cost() { return 50; }
+    public String desc() { return "Coffee"; }
+}
+
+abstract class CoffeeDecorator implements Coffee {
+    protected final Coffee coffee;               // the wrapped object
+    CoffeeDecorator(Coffee c) { coffee = c; }
+}
+class Milk extends CoffeeDecorator {
+    Milk(Coffee c) { super(c); }
+    public double cost() { return coffee.cost() + 20; }
+    public String desc() { return coffee.desc() + " + Milk"; }
+}
+class Sugar extends CoffeeDecorator {
+    Sugar(Coffee c) { super(c); }
+    public double cost() { return coffee.cost() + 5; }
+    public String desc() { return coffee.desc() + " + Sugar"; }
+}
+
+// Usage: stack as many layers as you like
+Coffee order = new Sugar(new Milk(new SimpleCoffee()));
+System.out.println(order.desc() + " = Rs." + order.cost());
+// Coffee + Milk + Sugar = Rs.75.0`},
+
+{id:"facade", name:"Facade", cat:"structural",
+ en:{short:"One simple front door to a complex system.",
+  what:"Gives a <b>single, simple interface</b> to a complicated set of classes, so the client doesn't need to know the messy details.",
+  analogy:"Ordering on a food app: one tap on “Place order”, and the app talks to the restaurant, payment gateway and delivery partner behind the scenes.",
+  when:["When a subsystem has many classes and steps","When you want to reduce how much the client depends on internal classes"]},
+ hi:{short:"Complex system ka ek simple main gate.",
+  what:"Complicated classes ke group ke liye <b>ek simple interface</b> deta hai, taaki client ko andar ki messy details na jaanni padein.",
+  analogy:"Food app pe order: bas “Place order” pe ek tap, aur app peeche restaurant, payment gateway aur delivery partner se khud baat kar leti hai.",
+  when:["Jab subsystem mein bahut saari classes aur steps ho","Jab client ko andar ki classes pe kam depend karwana ho"]},
+ jdk:"SLF4J logging API, Spring <code>JdbcTemplate</code> (hides raw JDBC steps)",
+ nodes:[{id:"c",x:270,y:40,l:"Client",w:120},{id:"f",x:270,y:140,l:"OrderFacade|+ placeOrder()",w:170},{id:"i",x:100,y:265,l:"Inventory",w:130},{id:"p",x:270,y:265,l:"Payment",w:130},{id:"s",x:440,y:265,l:"Shipping",w:130}],
+ edges:[["c","f","use","one call"],["f","i","use"],["f","p","use"],["f","s","use"]],
+ code:`class Inventory { boolean check(String item) { return true; } }
+class Payment   { void pay(double amt)    { System.out.println("Paid Rs." + amt); } }
+class Shipping  { void ship(String item)  { System.out.println("Shipped " + item); } }
+
+class OrderFacade {                              // the simple front door
+    private final Inventory inventory = new Inventory();
+    private final Payment payment     = new Payment();
+    private final Shipping shipping   = new Shipping();
+
+    void placeOrder(String item, double amount) {
+        if (inventory.check(item)) {
+            payment.pay(amount);
+            shipping.ship(item);
+        }
+    }
+}
+
+// Usage: the client knows only ONE method
+new OrderFacade().placeOrder("Phone", 15000);`},
+
+{id:"flyweight", name:"Flyweight", cat:"structural",
+ en:{short:"Share common data to save memory.",
+  what:"Saves memory by <b>sharing the common (heavy) part</b> of many similar objects, and keeping only the unique (light) part in each object.",
+  analogy:"A game forest with 1 million trees. Every “Oak” shares the same texture image. Only the position (x, y) is different for each tree.",
+  when:["When you need a huge number of similar objects","When most of an object's data is repeated"]},
+ hi:{short:"Common data share karke memory bachao.",
+  what:"Bahut saare milte-julte objects ka <b>common (heavy) hissa share karke</b> memory bachata hai, aur har object mein sirf unique (light) data rakhta hai.",
+  analogy:"Game mein 10 lakh trees ka jungle. Har “Oak” same texture image share karta hai. Har tree ki sirf position (x, y) alag hai.",
+  when:["Jab bahut zyada similar objects chahiye","Jab object ka zyada data repeat ho raha ho"]},
+ jdk:"<code>Integer.valueOf()</code> cache (-128 to 127), the String pool",
+ nodes:[{id:"t",x:110,y:60,l:"Tree|x, y  (unique)",w:160},{id:"tt",x:400,y:60,l:"TreeType|name, texture (shared)",w:200},{id:"f",x:400,y:195,l:"TreeFactory|cache: Map",w:170}],
+ edges:[["t","tt","has","shares"],["f","tt","use","creates / reuses"]],
+ code:`import java.util.*;
+
+class TreeType {                                 // shared, heavy data
+    final String name, texture;
+    TreeType(String name, String texture) { this.name = name; this.texture = texture; }
+    void draw(int x, int y) { System.out.println(name + " tree at " + x + "," + y); }
+}
+
+class TreeFactory {
+    private static final Map<String, TreeType> cache = new HashMap<>();
+    static TreeType get(String name, String texture) {
+        return cache.computeIfAbsent(name, k -> new TreeType(name, texture));
+    }
+    static int count() { return cache.size(); }
+}
+
+class Tree {                                     // light, unique data
+    final int x, y;
+    final TreeType type;
+    Tree(int x, int y, TreeType type) { this.x = x; this.y = y; this.type = type; }
+    void draw() { type.draw(x, y); }
+}
+
+// Usage
+Tree t1 = new Tree(1, 2, TreeFactory.get("Oak", "oak.png"));
+Tree t2 = new Tree(5, 9, TreeFactory.get("Oak", "oak.png"));
+System.out.println(t1.type == t2.type);    // true -> shared
+System.out.println(TreeFactory.count());   // 1`},
+
+{id:"proxy", name:"Proxy", cat:"structural",
+ en:{short:"A stand-in that controls access to the real object.",
+  what:"Provides a <b>substitute object</b> that controls access to the real one. It can add lazy loading, security checks, caching or logging.",
+  analogy:"A cheque is a proxy for money in your bank account. A security guard is a proxy who checks your ID before letting you in.",
+  when:["Lazy loading of heavy objects (images, DB entities)","Access control, caching, logging or remote calls"]},
+ hi:{short:"Ek stand-in jo real object tak access control kare.",
+  what:"Ek <b>substitute object</b> deta hai jo real object tak access control karta hai. Ye lazy loading, security check, caching ya logging add kar sakta hai.",
+  analogy:"Cheque aapke bank ke paison ka proxy hai. Security guard bhi proxy hai jo andar jaane se pehle ID check karta hai.",
+  when:["Heavy objects ki lazy loading (images, DB entities)","Access control, caching, logging ya remote calls"]},
+ jdk:"<code>java.lang.reflect.Proxy</code>, Spring AOP, Hibernate lazy loading",
+ nodes:[{id:"c",x:90,y:60,l:"Client",w:110},{id:"i",x:320,y:60,l:"Image|+ display()",w:140,i:1},{id:"p",x:210,y:195,l:"ImageProxy",w:140},{id:"r",x:440,y:195,l:"RealImage|(heavy)",w:140}],
+ edges:[["c","i","use"],["p","i","impl"],["r","i","impl"],["p","r","has","creates when needed"]],
+ code:`interface Image { void display(); }
+
+class RealImage implements Image {               // expensive to create
+    private final String file;
+    RealImage(String file) {
+        this.file = file;
+        System.out.println("Loading " + file + " from disk...");
+    }
+    public void display() { System.out.println("Showing " + file); }
+}
+
+class ImageProxy implements Image {              // cheap stand-in
+    private final String file;
+    private RealImage real;                      // created only when needed
+    ImageProxy(String file) { this.file = file; }
+
+    public void display() {
+        if (real == null) real = new RealImage(file);   // lazy load
+        real.display();
+    }
+}
+
+// Usage
+Image img = new ImageProxy("photo.jpg");   // nothing loaded yet
+img.display();                             // Loading... + Showing
+img.display();                             // Showing (no reload)`},
+
+/* ===== BEHAVIORAL ===== */
+{id:"chain", name:"Chain of Responsibility", cat:"behavioral",
+ en:{short:"Pass a request along a chain until someone handles it.",
+  what:"Passes a request <b>along a chain of handlers</b>. Each handler either handles it or passes it to the next one.",
+  analogy:"Leave approval at office: Team Lead approves up to 2 days, Manager up to 5, Director anything more.",
+  when:["Approval flows, support ticket levels","Request filters / middleware (auth → logging → validation)"]},
+ hi:{short:"Request ko chain mein aage badhao jab tak koi handle na kare.",
+  what:"Request ko <b>handlers ki chain</b> mein bhejta hai. Har handler ya to use handle karta hai ya agle ko pass kar deta hai.",
+  analogy:"Office mein leave approval: Team Lead 2 din tak approve karta hai, Manager 5 din tak, aur usse zyada Director.",
+  when:["Approval flows, support ticket levels","Request filters / middleware (auth → logging → validation)"]},
+ jdk:"Servlet <code>FilterChain</code>, Spring Security filter chain, <code>java.util.logging</code>",
+ nodes:[{id:"c",x:60,y:70,l:"Client",w:100},{id:"t",x:190,y:70,l:"TeamLead|≤ 2 days",w:115},{id:"m",x:325,y:70,l:"Manager|≤ 5 days",w:115},{id:"d",x:465,y:70,l:"Director|any",w:115}],
+ edges:[["c","t","use","request"],["t","m","has","next"],["m","d","has","next"]],
+ code:`abstract class Approver {
+    protected Approver next;
+    Approver setNext(Approver n) { next = n; return n; }
+    abstract void approve(int days);
+}
+
+class TeamLead extends Approver {
+    void approve(int days) {
+        if (days <= 2) System.out.println("TeamLead approved " + days + " days");
+        else if (next != null) next.approve(days);      // pass it on
+    }
+}
+class Manager extends Approver {
+    void approve(int days) {
+        if (days <= 5) System.out.println("Manager approved " + days + " days");
+        else if (next != null) next.approve(days);
+    }
+}
+class Director extends Approver {
+    void approve(int days) { System.out.println("Director approved " + days + " days"); }
+}
+
+// Usage
+Approver chain = new TeamLead();
+chain.setNext(new Manager()).setNext(new Director());
+
+chain.approve(1);    // TeamLead approved
+chain.approve(4);    // Manager approved
+chain.approve(10);   // Director approved`},
+
+{id:"command", name:"Command", cat:"behavioral",
+ en:{short:"Wrap a request as an object (supports undo).",
+  what:"Turns a request into a <b>stand-alone object</b>. You can then store it, queue it, log it or undo it.",
+  analogy:"A waiter writes your order on a slip (the command) and hands it to the chef. The waiter doesn't need to know how to cook.",
+  when:["Undo / redo features","Button actions, task queues, scheduled jobs, macros"]},
+ hi:{short:"Request ko ek object bana do (undo bhi possible).",
+  what:"Ek request ko <b>alag object</b> bana deta hai. Phir aap use store, queue, log ya undo kar sakte ho.",
+  analogy:"Waiter aapka order ek parchi (command) pe likhkar chef ko deta hai. Waiter ko khaana banana aana zaroori nahi.",
+  when:["Undo / redo features","Button actions, task queues, scheduled jobs, macros"]},
+ jdk:"<code>Runnable</code>, <code>Callable</code>, Swing <code>Action</code>",
+ nodes:[{id:"b",x:90,y:70,l:"RemoteButton|(Invoker)",w:140},{id:"c",x:290,y:70,l:"Command|+ execute()|+ undo()",w:140,i:1},{id:"l",x:290,y:215,l:"LightOnCommand",w:160},{id:"r",x:470,y:215,l:"Light|(Receiver)",w:120}],
+ edges:[["b","c","has","holds"],["l","c","impl"],["l","r","has","calls"]],
+ code:`interface Command { void execute(); void undo(); }
+
+class Light {                                    // receiver: does the real work
+    void on()  { System.out.println("Light ON"); }
+    void off() { System.out.println("Light OFF"); }
+}
+
+class LightOnCommand implements Command {
+    private final Light light;
+    LightOnCommand(Light l) { light = l; }
+    public void execute() { light.on(); }
+    public void undo()    { light.off(); }
+}
+
+class RemoteButton {                             // invoker: just presses
+    private Command cmd;
+    void setCommand(Command c) { cmd = c; }
+    void press()     { cmd.execute(); }
+    void pressUndo() { cmd.undo(); }
+}
+
+// Usage
+RemoteButton btn = new RemoteButton();
+btn.setCommand(new LightOnCommand(new Light()));
+btn.press();       // Light ON
+btn.pressUndo();   // Light OFF`},
+
+{id:"iterator", name:"Iterator", cat:"behavioral",
+ en:{short:"Go through items one by one without knowing the inside.",
+  what:"Lets you <b>visit every element</b> of a collection one by one, without exposing how the collection stores them internally.",
+  analogy:"The “Next song” button on a music player. You don't care if songs are stored in a list, array or database.",
+  when:["Custom collections that should work with for-each","Hiding internal data structure from the client"]},
+ hi:{short:"Andar ka structure jaane bina items ek-ek karke dekho.",
+  what:"Collection ke <b>har element ko ek-ek karke</b> visit karne deta hai, bina ye bataye ki collection andar data kaise store karta hai.",
+  analogy:"Music player ka “Next song” button. Aapko farak nahi padta songs list mein hain, array mein ya database mein.",
+  when:["Custom collections jo for-each loop ke saath chalein","Client se andar ka data structure chhupana ho"]},
+ jdk:"<code>java.util.Iterator</code>, every for-each loop over a <code>Collection</code>",
+ nodes:[{id:"c",x:100,y:70,l:"Client|for-each",w:130},{id:"p",x:340,y:70,l:"Playlist|+ iterator()",w:150},{id:"i",x:340,y:210,l:"Iterator|+ hasNext()|+ next()",w:150,i:1}],
+ edges:[["c","p","use","loops over"],["p","i","use","returns"],["c","i","use"]],
+ code:`import java.util.*;
+
+class Playlist implements Iterable<String> {
+    private final List<String> songs = new ArrayList<>();
+    void add(String s) { songs.add(s); }
+
+    public Iterator<String> iterator() {
+        return new Iterator<>() {
+            private int index = 0;
+            public boolean hasNext() { return index < songs.size(); }
+            public String next()     { return songs.get(index++); }
+        };
+    }
+}
+
+// Usage: works with for-each because it is Iterable
+Playlist p = new Playlist();
+p.add("Song A");
+p.add("Song B");
+for (String song : p) {
+    System.out.println("Playing " + song);
+}`},
+
+{id:"mediator", name:"Mediator", cat:"behavioral",
+ en:{short:"Objects talk through a middle-man, not directly.",
+  what:"Puts a <b>central object in the middle</b> so that objects talk through it instead of directly to each other. This keeps them loosely connected.",
+  analogy:"An airport control tower. Planes don't talk to each other; they all talk to the tower, which coordinates everything.",
+  when:["Chat rooms, air traffic control, form fields that affect each other","When many objects are tangled with direct references"]},
+ hi:{short:"Objects ek middle-man ke through baat karein, direct nahi.",
+  what:"Beech mein ek <b>central object</b> rakhta hai, taaki objects ek doosre se direct baat karne ki jagah uske through baat karein. Isse coupling kam hoti hai.",
+  analogy:"Airport ka control tower. Planes aapas mein baat nahi karte, sab tower se baat karte hain aur tower sab coordinate karta hai.",
+  when:["Chat rooms, air traffic control, form fields jo ek doosre pe asar daalein","Jab bahut saare objects direct references se uljhe ho"]},
+ jdk:"<code>java.util.Timer</code>, <code>ExecutorService</code>, MVC controllers",
+ nodes:[{id:"m",x:270,y:150,l:"ChatRoom|(Mediator)",w:150},{id:"a",x:85,y:50,l:"Aman",w:100},{id:"r",x:455,y:50,l:"Riya",w:100},{id:"n",x:85,y:250,l:"Neha",w:100},{id:"k",x:455,y:250,l:"Kabir",w:100}],
+ edges:[["a","m","use","send"],["r","m","use"],["n","m","use"],["k","m","use"]],
+ code:`import java.util.*;
+
+class ChatRoom {                                 // the mediator
+    private final List<User> users = new ArrayList<>();
+    void join(User u) { users.add(u); }
+
+    void send(String msg, User from) {
+        for (User u : users)
+            if (u != from) u.receive(msg, from.name);
+    }
+}
+
+class User {
+    final String name;
+    private final ChatRoom room;
+    User(String name, ChatRoom room) {
+        this.name = name; this.room = room;
+        room.join(this);
+    }
+    void send(String msg) { room.send(msg, this); }      // talk via room only
+    void receive(String msg, String from) {
+        System.out.println(name + " got from " + from + ": " + msg);
+    }
+}
+
+// Usage
+ChatRoom room = new ChatRoom();
+User aman = new User("Aman", room);
+User riya = new User("Riya", room);
+aman.send("Hi everyone!");   // Riya got from Aman: Hi everyone!`},
+
+{id:"memento", name:"Memento", cat:"behavioral",
+ en:{short:"Save a snapshot so you can undo later.",
+  what:"Saves a <b>snapshot of an object's state</b> so it can be restored later, without exposing the object's internal details.",
+  analogy:"A save point in a video game, or Ctrl+Z in a text editor.",
+  when:["Undo / restore features","Checkpoints, drafts, transaction rollback"]},
+ hi:{short:"Snapshot save karo taaki baad mein undo kar sako.",
+  what:"Object ki <b>state ka snapshot</b> save karta hai taaki baad mein restore ho sake, bina object ki andar ki details bahar dikhaye.",
+  analogy:"Video game ka save point, ya text editor mein Ctrl+Z.",
+  when:["Undo / restore features","Checkpoints, drafts, transaction rollback"]},
+ jdk:"Undo in editors, <code>Serializable</code> snapshots",
+ nodes:[{id:"e",x:100,y:70,l:"Editor|save() / restore()",w:165},{id:"m",x:300,y:70,l:"Memento|state",w:120},{id:"h",x:465,y:70,l:"History|stack",w:120}],
+ edges:[["e","m","use","creates"],["h","m","has","stores"]],
+ code:`import java.util.*;
+
+record Memento(String state) { }                 // immutable snapshot (Java 16+)
+
+class Editor {
+    private String text = "";
+    void type(String t)        { text += t; }
+    String getText()           { return text; }
+    Memento save()             { return new Memento(text); }
+    void restore(Memento m)    { text = m.state(); }
+}
+
+class History {                                  // caretaker
+    private final Deque<Memento> stack = new ArrayDeque<>();
+    void push(Memento m) { stack.push(m); }
+    Memento pop()        { return stack.pop(); }
+}
+
+// Usage
+Editor editor = new Editor();
+History history = new History();
+
+editor.type("Hello");
+history.push(editor.save());          // checkpoint
+editor.type(" World");
+
+editor.restore(history.pop());        // undo
+System.out.println(editor.getText()); // Hello`},
+
+{id:"observer", name:"Observer", cat:"behavioral",
+ en:{short:"Subscribe and get notified automatically.",
+  what:"When one object changes, <b>all its subscribers are notified automatically</b>. It is a one-to-many relationship.",
+  analogy:"A YouTube channel: when a new video is uploaded, every subscriber gets a notification.",
+  when:["Event systems, notifications, UI listeners","Stock price updates, chat apps, pub-sub"]},
+ hi:{short:"Subscribe karo aur automatic notification pao.",
+  what:"Jab ek object badalta hai, to uske <b>saare subscribers ko automatic notification</b> mil jaata hai. Ye one-to-many relationship hai.",
+  analogy:"YouTube channel: naya video upload hote hi har subscriber ko notification aata hai.",
+  when:["Event systems, notifications, UI listeners","Stock price updates, chat apps, pub-sub"]},
+ jdk:"<code>PropertyChangeListener</code>, Swing event listeners, Spring <code>ApplicationEvent</code>",
+ nodes:[{id:"c",x:120,y:70,l:"Channel|+ subscribe()|+ upload()",w:160},{id:"s",x:400,y:70,l:"Subscriber|+ update()",w:150,i:1},{id:"a",x:335,y:210,l:"Aman",w:110},{id:"r",x:470,y:210,l:"Riya",w:110}],
+ edges:[["c","s","has","notifies all"],["a","s","impl"],["r","s","impl"]],
+ code:`import java.util.*;
+
+interface Subscriber { void update(String video); }
+
+class Channel {                                  // the subject
+    private final List<Subscriber> subs = new ArrayList<>();
+    void subscribe(Subscriber s)   { subs.add(s); }
+    void unsubscribe(Subscriber s) { subs.remove(s); }
+
+    void upload(String video) {
+        System.out.println("Uploaded: " + video);
+        for (Subscriber s : subs) s.update(video);    // notify everyone
+    }
+}
+
+class Viewer implements Subscriber {
+    private final String name;
+    Viewer(String name) { this.name = name; }
+    public void update(String video) {
+        System.out.println(name + " got notified -> " + video);
+    }
+}
+
+// Usage
+Channel channel = new Channel();
+channel.subscribe(new Viewer("Aman"));
+channel.subscribe(new Viewer("Riya"));
+channel.upload("Design Patterns in Java");`},
+
+{id:"state", name:"State", cat:"behavioral",
+ en:{short:"Behaviour changes when the internal state changes.",
+  what:"Lets an object <b>change its behaviour when its state changes</b>, by moving each state's logic into its own class. No more giant if-else blocks.",
+  analogy:"A traffic light: what happens on “next” depends on whether it's currently Red, Green or Yellow.",
+  when:["Order status (Placed → Shipped → Delivered), vending machines, media players","When you see a big switch / if-else on a status field"]},
+ hi:{short:"State badle to behaviour bhi badle.",
+  what:"Object ki <b>state badalne par uska behaviour badal deta hai</b>, har state ka logic uski apni class mein rakhkar. Bade if-else blocks ki chhutti.",
+  analogy:"Traffic light: “next” pe kya hoga ye depend karta hai ki abhi Red hai, Green hai ya Yellow.",
+  when:["Order status (Placed → Shipped → Delivered), vending machine, media player","Jab status field pe bada switch / if-else dikhe"]},
+ jdk:"Order / payment status flows, thread states, game characters",
+ nodes:[{id:"t",x:100,y:70,l:"TrafficLight|- state",w:140},{id:"s",x:360,y:70,l:"State|+ next()",w:130,i:1},{id:"r",x:255,y:205,l:"Red",w:95},{id:"g",x:360,y:205,l:"Green",w:95},{id:"y",x:465,y:205,l:"Yellow",w:95}],
+ edges:[["t","s","has","current"],["r","s","impl"],["g","s","impl"],["y","s","impl"]],
+ code:`interface State {
+    void next(TrafficLight light);
+    String color();
+}
+
+class Red implements State {
+    public void next(TrafficLight l) { l.setState(new Green()); }
+    public String color() { return "RED"; }
+}
+class Green implements State {
+    public void next(TrafficLight l) { l.setState(new Yellow()); }
+    public String color() { return "GREEN"; }
+}
+class Yellow implements State {
+    public void next(TrafficLight l) { l.setState(new Red()); }
+    public String color() { return "YELLOW"; }
+}
+
+class TrafficLight {                             // context
+    private State state = new Red();
+    void setState(State s) { state = s; }
+    void change() {
+        state.next(this);                        // the state decides what's next
+        System.out.println(state.color());
+    }
+}
+
+// Usage
+TrafficLight light = new TrafficLight();
+light.change();   // GREEN
+light.change();   // YELLOW
+light.change();   // RED`},
+
+{id:"strategy", name:"Strategy", cat:"behavioral",
+ en:{short:"Swap algorithms at runtime.",
+  what:"Defines a <b>family of interchangeable algorithms</b>, puts each in its own class, and lets you switch between them at runtime.",
+  analogy:"Paying at checkout: UPI, card or cash. The goal is the same (pay), only the method changes.",
+  when:["Payment methods, sorting rules, discount calculations, route finding","Replacing if-else chains that pick an algorithm"]},
+ hi:{short:"Runtime pe algorithm badlo.",
+  what:"<b>Interchangeable algorithms ki family</b> banata hai, har ek ko alag class mein rakhta hai, aur runtime pe unke beech switch karne deta hai.",
+  analogy:"Checkout pe payment: UPI, card ya cash. Kaam same hai (pay karna), sirf tareeka badalta hai.",
+  when:["Payment methods, sorting rules, discount calculation, route finding","Algorithm choose karne wali if-else chains hatane ke liye"]},
+ jdk:"<code>Comparator</code> in <code>Collections.sort()</code>, Spring <code>Resource</code> loaders",
+ nodes:[{id:"c",x:110,y:70,l:"Checkout|- strategy",w:140},{id:"s",x:380,y:70,l:"PaymentStrategy|+ pay(amount)",w:170,i:1},{id:"u",x:300,y:205,l:"UpiPayment",w:130},{id:"k",x:460,y:205,l:"CardPayment",w:130}],
+ edges:[["c","s","has","uses"],["u","s","impl"],["k","s","impl"]],
+ code:`interface PaymentStrategy { void pay(int amount); }
+
+class UpiPayment implements PaymentStrategy {
+    public void pay(int amount) { System.out.println("Paid Rs." + amount + " via UPI"); }
+}
+class CardPayment implements PaymentStrategy {
+    public void pay(int amount) { System.out.println("Paid Rs." + amount + " via Card"); }
+}
+
+class Checkout {
+    private PaymentStrategy strategy;
+    void setStrategy(PaymentStrategy s) { strategy = s; }
+    void pay(int amount) { strategy.pay(amount); }
+}
+
+// Usage: switch the algorithm any time
+Checkout checkout = new Checkout();
+checkout.setStrategy(new UpiPayment());
+checkout.pay(500);
+checkout.setStrategy(new CardPayment());
+checkout.pay(1200);
+
+// Bonus: since it's a single-method interface, a lambda works too
+checkout.setStrategy(amt -> System.out.println("Paid Rs." + amt + " in Cash"));
+checkout.pay(100);`},
+
+{id:"template", name:"Template Method", cat:"behavioral",
+ en:{short:"Fixed steps in parent; children fill in the details.",
+  what:"The parent class defines the <b>skeleton of an algorithm</b> (the fixed order of steps), and subclasses fill in some of the steps.",
+  analogy:"Making tea or coffee: boil water → brew → pour → add extras. The order never changes; only the brew and extras differ.",
+  when:["When several classes share the same flow but differ in small steps","Frameworks: “we call your code at the right time”"]},
+ hi:{short:"Steps parent mein fixed; details child bhare.",
+  what:"Parent class ek <b>algorithm ka skeleton</b> (steps ka fixed order) define karti hai, aur subclasses kuch steps apne hisaab se bharti hain.",
+  analogy:"Chai ya coffee banana: paani ubaalo → brew karo → cup mein daalo → extras daalo. Order kabhi nahi badalta, sirf brew aur extras alag hote hain.",
+  when:["Jab kai classes ka flow same ho par chhote steps alag ho","Frameworks: “sahi time pe hum aapka code call karenge”"]},
+ jdk:"<code>HttpServlet.service()</code> → <code>doGet()</code>/<code>doPost()</code>, <code>AbstractList</code>",
+ nodes:[{id:"b",x:270,y:65,l:"Beverage|final make()  (fixed)|brew() / addExtras()",w:210,i:2},{id:"t",x:160,y:210,l:"Tea",w:120},{id:"c",x:380,y:210,l:"Coffee",w:120}],
+ edges:[["t","b","ext"],["c","b","ext"]],
+ code:`abstract class Beverage {
+    // the template: order of steps is fixed and can't be overridden
+    final void make() {
+        boilWater();
+        brew();
+        pour();
+        addExtras();
+    }
+    void boilWater() { System.out.println("Boiling water"); }
+    void pour()      { System.out.println("Pouring into cup"); }
+
+    abstract void brew();        // subclasses fill these in
+    abstract void addExtras();
+}
+
+class Tea extends Beverage {
+    void brew()      { System.out.println("Steeping tea leaves"); }
+    void addExtras() { System.out.println("Adding ginger and milk"); }
+}
+class Coffee extends Beverage {
+    void brew()      { System.out.println("Brewing coffee"); }
+    void addExtras() { System.out.println("Adding sugar"); }
+}
+
+// Usage
+new Tea().make();
+new Coffee().make();`},
+
+{id:"visitor", name:"Visitor", cat:"behavioral",
+ en:{short:"Add new operations without changing the classes.",
+  what:"Lets you <b>add new operations</b> to a group of classes without changing those classes. The operation lives in a separate “visitor” object.",
+  analogy:"A tax inspector visits different shops (grocery, electronics) and calculates tax differently for each, while the shops don't change.",
+  when:["Many operations over a stable set of classes (billing, export, reports)","Compilers walking a syntax tree"]},
+ hi:{short:"Classes badle bina naye operations jodo.",
+  what:"Classes ke group mein <b>naye operations add karne</b> deta hai bina un classes ko badle. Operation ek alag “visitor” object mein rehta hai.",
+  analogy:"Tax inspector alag-alag dukaanon (grocery, electronics) pe jaata hai aur har ek ka tax alag tareeke se calculate karta hai, dukaanein nahi badalti.",
+  when:["Ek stable set of classes pe bahut saare operations (billing, export, reports)","Compilers jo syntax tree pe chalte hain"]},
+ jdk:"<code>FileVisitor</code> with <code>Files.walkFileTree()</code>",
+ nodes:[{id:"v",x:120,y:60,l:"Visitor|visit(Book)|visit(Fruit)",w:150,i:1},{id:"bv",x:120,y:205,l:"BillVisitor",w:140},{id:"i",x:400,y:60,l:"Item|+ accept(v)",w:140,i:1},{id:"b",x:330,y:205,l:"Book",w:110},{id:"f",x:470,y:205,l:"Fruit",w:110}],
+ edges:[["bv","v","impl"],["b","i","impl"],["f","i","impl"],["i","v","use","accept(v)"]],
+ code:`import java.util.*;
+
+interface Visitor { void visit(Book b); void visit(Fruit f); }
+interface Item    { void accept(Visitor v); }
+
+class Book implements Item {
+    final int price;
+    Book(int price) { this.price = price; }
+    public void accept(Visitor v) { v.visit(this); }
+}
+class Fruit implements Item {
+    final int pricePerKg, kg;
+    Fruit(int pricePerKg, int kg) { this.pricePerKg = pricePerKg; this.kg = kg; }
+    public void accept(Visitor v) { v.visit(this); }
+}
+
+class BillVisitor implements Visitor {           // a new operation, items unchanged
+    int total = 0;
+    public void visit(Book b)  { total += b.price; }
+    public void visit(Fruit f) { total += f.pricePerKg * f.kg; }
+}
+
+// Usage
+List<Item> cart = List.of(new Book(300), new Fruit(100, 2));
+BillVisitor bill = new BillVisitor();
+for (Item item : cart) item.accept(bill);
+System.out.println("Total = Rs." + bill.total);   // Total = Rs.500`},
+
+{id:"interpreter", name:"Interpreter", cat:"behavioral",
+ en:{short:"Represent and evaluate a small language/grammar.",
+  what:"Represents the rules (grammar) of a <b>small language</b> as classes, and evaluates sentences in it by building a tree of those classes.",
+  analogy:"A calculator reading “(2 + 3) × 4”: it builds a small tree of numbers and operations, then solves it.",
+  when:["Simple expression evaluators, rule engines, search filters","Only for small grammars; big ones need a parser tool"]},
+ hi:{short:"Ek chhoti language/grammar ko represent aur evaluate karo.",
+  what:"Ek <b>chhoti language</b> ke rules (grammar) ko classes ke roop mein represent karta hai, aur unka tree banakar sentences ko evaluate karta hai.",
+  analogy:"Calculator jo “(2 + 3) × 4” padhta hai: numbers aur operations ka chhota sa tree banata hai, phir solve karta hai.",
+  when:["Simple expression evaluators, rule engines, search filters","Sirf chhoti grammars ke liye; badi grammar ke liye parser tool chahiye"]},
+ jdk:"<code>java.util.regex.Pattern</code>, Spring Expression Language (SpEL)",
+ nodes:[{id:"m",x:270,y:45,l:"Multiply",w:120},{id:"a",x:160,y:145,l:"Add",w:110},{id:"n4",x:390,y:145,l:"Num(4)",w:110},{id:"n2",x:90,y:245,l:"Num(2)",w:110},{id:"n3",x:235,y:245,l:"Num(3)",w:110}],
+ edges:[["m","a","has","left"],["m","n4","has","right"],["a","n2","has"],["a","n3","has"]],
+ code:`interface Expression { int interpret(); }
+
+class Num implements Expression {
+    private final int value;
+    Num(int value) { this.value = value; }
+    public int interpret() { return value; }
+}
+class Add implements Expression {
+    private final Expression left, right;
+    Add(Expression l, Expression r) { left = l; right = r; }
+    public int interpret() { return left.interpret() + right.interpret(); }
+}
+class Multiply implements Expression {
+    private final Expression left, right;
+    Multiply(Expression l, Expression r) { left = l; right = r; }
+    public int interpret() { return left.interpret() * right.interpret(); }
+}
+
+// Usage: (2 + 3) * 4
+Expression expr = new Multiply(
+        new Add(new Num(2), new Num(3)),
+        new Num(4));
+System.out.println(expr.interpret());   // 20`}
+];
+
+/* ---------------- QUIZ ---------------- */
+const QUIZ = [
+ {a:"Singleton", o:["Builder","Singleton","Observer","Adapter"],
+  en:"Your app needs exactly ONE Logger object that everyone shares.", hi:"App mein exactly EK Logger object chahiye jo sab share karein."},
+ {a:"Observer", o:["Strategy","Mediator","Observer","Command"],
+  en:"Users subscribe to a channel and get notified when a new video is uploaded.", hi:"Users channel subscribe karte hain aur naya video aane pe notification paate hain."},
+ {a:"Builder", o:["Builder","Prototype","Facade","Factory Method"],
+  en:"A User class has 10 optional fields and the constructor has become confusing.", hi:"User class mein 10 optional fields hain aur constructor confusing ho gaya hai."},
+ {a:"Adapter", o:["Proxy","Bridge","Decorator","Adapter"],
+  en:"An old third-party class has a different method name from the one your code expects.", hi:"Ek purani third-party class ka method naam alag hai, jo aapka code expect nahi karta."},
+ {a:"Strategy", o:["State","Strategy","Template Method","Visitor"],
+  en:"At checkout, the user can switch between UPI, Card and Cash payment.", hi:"Checkout pe user UPI, Card aur Cash payment ke beech switch kar sakta hai."},
+ {a:"Decorator", o:["Composite","Decorator","Flyweight","Builder"],
+  en:"Add milk, sugar and cream to a coffee without making a subclass for every combination.", hi:"Coffee mein milk, sugar, cream add karna hai bina har combination ki subclass banaye."},
+ {a:"Memento", o:["Memento","Command","Iterator","Prototype"],
+  en:"Your text editor needs to save snapshots so the user can undo.", hi:"Text editor ko snapshots save karne hain taaki user undo kar sake."},
+ {a:"Facade", o:["Mediator","Facade","Proxy","Chain of Responsibility"],
+  en:"Hide inventory, payment and shipping steps behind ONE simple placeOrder() method.", hi:"Inventory, payment aur shipping ke steps ko EK simple placeOrder() method ke peeche chhupana hai."}
+];
+
+/* ---------------- STATE ---------------- */
+const store = {
+  get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+};
+let lang = store.get("dp-lang") || "en";
+let dark = store.get("dp-dark") === "1";
+let filter = "all";
+let query = "";
+let seen = new Set();
+try{ seen = new Set(JSON.parse(store.get("dp-seen") || "[]")); }catch(e){}
+const openSet = new Set();
+const tabState = {};
+
+/* ---------------- HELPERS ---------------- */
+const $ = s => document.querySelector(s);
+const t = k => T[lang][k] ?? T.en[k] ?? k;
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+function highlight(code){
+  const kw = "abstract|boolean|break|case|catch|class|default|double|else|extends|final|for|if|implements|import|int|interface|new|null|private|protected|public|record|return|static|switch|synchronized|this|throw|throws|true|false|try|void|volatile|while|super";
+  const re = new RegExp(`(\\/\\/.*$)|("(?:[^"\\\\]|\\\\.)*")|(@\\w+)|\\b(${kw})\\b|\\b([A-Z][A-Za-z0-9_]*)\\b|\\b(\\d+(?:\\.\\d+)?)\\b`,"gm");
+  let out="", last=0, m;
+  while((m = re.exec(code))){
+    out += esc(code.slice(last, m.index));
+    const cls = m[1]?"c":m[2]?"s":m[3]?"a":m[4]?"k":m[5]?"t":"n";
+    out += `<span class="${cls}">${esc(m[0])}</span>`;
+    last = re.lastIndex;
+  }
+  return out + esc(code.slice(last));
+}
+
+function diagram(p){
+  const W = 540, N = {};
+  let maxY = 0;
+  p.nodes.forEach(n => {
+    const lines = n.l.split("|");
+    const hdr = n.i ? 1 : 0;
+    const h = 16 + (lines.length + hdr) * 17;
+    const w = n.w || 150;
+    N[n.id] = {...n, lines, h, w, hdr};
+    maxY = Math.max(maxY, n.y + h/2);
+  });
+  const H = Math.ceil(maxY + 16);
+  const clip = (a,b) => {
+    const dx=b.x-a.x, dy=b.y-a.y;
+    const hw=a.w/2+3, hh=a.h/2+3;
+    const tt=Math.min(dx?hw/Math.abs(dx):Infinity, dy?hh/Math.abs(dy):Infinity);
+    return [a.x+dx*tt, a.y+dy*tt];
+  };
+  let s = `<svg class="dg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${p.name} diagram">
+  <defs>
+   <marker id="tri-${p.id}" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 Z" class="mk-hollow"/></marker>
+   <marker id="arr-${p.id}" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L11,6 L1,11" class="mk-open"/></marker>
+  </defs>`;
+  p.edges.forEach(([f,to,type,label]) => {
+    const a=N[f], b=N[to];
+    const [x1,y1]=clip(a,b), [x2,y2]=clip(b,a);
+    const dashed = type==="impl"||type==="use";
+    const mk = (type==="impl"||type==="ext") ? `tri-${p.id}` : `arr-${p.id}`;
+    s += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" class="edge${dashed?" dash":""}" marker-end="url(#${mk})"/>`;
+    if(label){
+      s += `<text class="elbl" x="${((x1+x2)/2).toFixed(1)}" y="${((y1+y2)/2-5).toFixed(1)}" text-anchor="middle">${esc(label)}</text>`;
+    }
+  });
+  Object.values(N).forEach(n => {
+    const x=n.x-n.w/2, y=n.y-n.h/2;
+    s += `<g class="n"><rect x="${x}" y="${y}" width="${n.w}" height="${n.h}" rx="10" class="node${n.i?" iface":""}"/>`;
+    let ty = y + 22;
+    if(n.hdr){ s += `<text class="ni" x="${n.x}" y="${ty-4}" text-anchor="middle">${n.i===2?"«abstract»":"«interface»"}</text>`; ty += 13; }
+    n.lines.forEach((ln,i) => {
+      s += `<text class="${i===0?"nt":"ns"}" x="${n.x}" y="${ty + i*17}" text-anchor="middle">${esc(ln)}</text>`;
+    });
+    s += `</g>`;
+  });
+  return s + `</svg>`;
+}
+
+/* ---------------- RENDER ---------------- */
+function renderStatic(){
+  document.documentElement.lang = lang === "hi" ? "hi-Latn" : "en";
+  document.querySelectorAll("[data-t]").forEach(el => { el.innerHTML = t(el.dataset.t); });
+  $("#search").placeholder = t("searchPh");
+  $("#langLbl").textContent = t("langBtn");
+  $("#langBtn").classList.toggle("on", lang==="hi");
+  $("#themeLbl").textContent = dark ? t("themeLight") : t("themeDark");
+  $("#themeBtn").firstChild.textContent = dark ? "☀️ " : "🌙 ";
+}
+
+function renderFamilies(){
+  const fams = [["creational","famC","famCd"],["structural","famS","famSd"],["behavioral","famB","famBd"]];
+  $("#families").innerHTML = fams.map(([c,n,d]) => `
+    <div class="card fam ${CAT[c].cls}" data-f="${c}" tabindex="0">
+      <h3>${t(n)}</h3><p>${t(d)}</p>
+      <div class="list">${P.filter(p=>p.cat===c).map(p=>`<span>${p.name}</span>`).join("")}</div>
+      <span class="go">${t("famClick")}</span>
+    </div>`).join("");
+  document.querySelectorAll(".fam").forEach(el => {
+    const go = () => { setFilter(el.dataset.f); $("#patterns").scrollIntoView({behavior:"smooth"}); };
+    el.onclick = go;
+    el.onkeydown = e => { if(e.key==="Enter") go(); };
+  });
+}
+
+function renderList(){
+  const q = query.trim().toLowerCase();
+  const items = P.map((p,i)=>({p,i})).filter(({p}) =>
+    (filter==="all"||p.cat===filter) &&
+    (!q || p.name.toLowerCase().includes(q) || p.en.short.toLowerCase().includes(q) || p.hi.short.toLowerCase().includes(q)));
+  if(!items.length){ $("#list").innerHTML = `<div class="card empty">${t("noResults")}</div>`; return; }
+  $("#list").innerHTML = items.map(({p,i}) => {
+    const L = p[lang]; const c = CAT[p.cat];
+    const open = openSet.has(p.id); const tab = tabState[p.id] || "idea";
+    return `
+    <article class="card pattern ${c.cls}${open?" open":""}" id="p-${p.id}">
+      <div class="p-head" data-id="${p.id}" role="button" tabindex="0" aria-expanded="${open}">
+        <div class="p-num">${i+1}</div>
+        <div class="p-title"><h3>${p.name}</h3><p>${L.short}</p></div>
+        ${seen.has(p.id)?`<span class="seen">${t("seen")}</span>`:""}
+        <span class="badge">${c[lang]}</span>
+        <span class="chev">▾</span>
+      </div>
+      <div class="p-body">
+        <div class="tabs">
+          <button class="tab${tab==="idea"?" active":""}" data-id="${p.id}" data-tab="idea">${t("tabIdea")}</button>
+          <button class="tab${tab==="diagram"?" active":""}" data-id="${p.id}" data-tab="diagram">${t("tabDiagram")}</button>
+          <button class="tab${tab==="code"?" active":""}" data-id="${p.id}" data-tab="code">${t("tabCode")}</button>
+        </div>
+        <div class="pane${tab==="idea"?" active":""}">
+          <div class="idea-grid">
+            <div class="box"><h4>${t("lblWhat")}</h4><p>${L.what}</p></div>
+            <div class="box"><h4>${t("lblAnalogy")}</h4><p>${L.analogy}</p></div>
+            <div class="box"><h4>${t("lblWhen")}</h4><ul>${L.when.map(w=>`<li>${w}</li>`).join("")}</ul></div>
+            <div class="box"><h4>${t("lblJdk")}</h4><p>${p.jdk}</p></div>
+          </div>
+        </div>
+        <div class="pane${tab==="diagram"?" active":""}"><div class="dg-wrap">${open?diagram(p):""}</div></div>
+        <div class="pane${tab==="code"?" active":""}">
+          <div class="code-wrap">
+            <button class="copy" data-id="${p.id}">${t("copy")}</button>
+            <pre class="code"><code>${open?highlight(p.code):""}</code></pre>
+          </div>
+        </div>
+      </div>
+    </article>`;
+  }).join("");
+}
+
+function renderProgress(){
+  const n = seen.size;
+  $("#barFill").style.width = (n/23*100) + "%";
+  $("#progressTxt").textContent = t("progress").replace("{n}", n);
+}
+
+function renderCheat(){
+  $("#cheatBody").innerHTML = P.map((p,i) => `
+    <tr data-id="${p.id}"><td>${i+1}</td><td><b>${p.name}</b></td>
+    <td><span class="badge ${CAT[p.cat].cls}" style="background:var(--fs);color:var(--fc)">${CAT[p.cat][lang]}</span></td>
+    <td>${p[lang].short}</td></tr>`).join("");
+}
+
+function renderAll(){
+  renderStatic(); renderFamilies(); renderList(); renderProgress(); renderCheat(); renderQuiz();
+}
+
+/* ---------------- INTERACTIONS ---------------- */
+function setFilter(f){
+  filter = f;
+  document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c.dataset.filter===f));
+  renderList();
+}
+
+function togglePattern(id, forceOpen){
+  const willOpen = forceOpen || !openSet.has(id);
+  if(willOpen){ openSet.add(id); if(!seen.has(id)){ seen.add(id); store.set("dp-seen", JSON.stringify([...seen])); } }
+  else openSet.delete(id);
+  renderList(); renderProgress();
+}
+
+$("#list").addEventListener("click", e => {
+  const head = e.target.closest(".p-head");
+  if(head){ togglePattern(head.dataset.id); return; }
+  const tab = e.target.closest(".tab");
+  if(tab){ tabState[tab.dataset.id] = tab.dataset.tab; renderList(); return; }
+  const cp = e.target.closest(".copy");
+  if(cp){
+    const code = P.find(p=>p.id===cp.dataset.id).code;
+    const done = () => { cp.textContent = t("copied"); setTimeout(()=>cp.textContent=t("copy"),1500); };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(code).then(done).catch(()=>fallbackCopy(code,done));
+    } else fallbackCopy(code,done);
+  }
+});
+$("#list").addEventListener("keydown", e => {
+  const head = e.target.closest(".p-head");
+  if(head && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); togglePattern(head.dataset.id); }
+});
+function fallbackCopy(text, done){
+  const ta=document.createElement("textarea"); ta.value=text; document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); done(); }catch(e){} ta.remove();
+}
+
+document.querySelectorAll(".chip").forEach(c => c.onclick = () => setFilter(c.dataset.filter));
+$("#search").addEventListener("input", e => { query = e.target.value; renderList(); });
+
+document.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+  const f = b.dataset.f;
+  $("#chooserOut").innerHTML = t("chooseOut").replace("{f}", CAT[f][lang]);
+  setFilter(f);
+  setTimeout(()=>$("#patterns").scrollIntoView({behavior:"smooth"}), 700);
+});
+
+$("#cheatBody").addEventListener("click", e => {
+  const tr = e.target.closest("tr"); if(!tr) return;
+  const id = tr.dataset.id;
+  query = ""; $("#search").value = "";
+  setFilter("all");
+  togglePattern(id, true);
+  document.getElementById("p-"+id).scrollIntoView({behavior:"smooth", block:"start"});
+});
+
+$("#langBtn").onclick = () => { lang = lang==="en" ? "hi" : "en"; store.set("dp-lang", lang); renderAll(); };
+$("#themeBtn").onclick = () => { dark = !dark; document.body.classList.toggle("dark", dark); store.set("dp-dark", dark?"1":"0"); renderStatic(); };
+
+window.addEventListener("scroll", () => $("#toTop").classList.toggle("show", scrollY > 600));
+$("#toTop").onclick = () => scrollTo({top:0, behavior:"smooth"});
+
+/* ---------------- QUIZ LOGIC ---------------- */
+let qi = 0, qScore = 0, qAnswered = false;
+function renderQuiz(){
+  const box = $("#quizBox");
+  if(qi >= QUIZ.length){
+    const pct = qScore / QUIZ.length;
+    const msg = pct >= .85 ? t("quizMsgHi") : pct >= .5 ? t("quizMsgMid") : t("quizMsgLo");
+    box.innerHTML = `<div style="text-align:center">
+      <div style="color:var(--muted)">${t("quizScore")}</div>
+      <div class="score">${qScore} / ${QUIZ.length}</div>
+      <p>${msg}</p>
+      <button class="btn" id="qRestart">${t("quizRestart")}</button></div>`;
+    $("#qRestart").onclick = () => { qi=0; qScore=0; qAnswered=false; renderQuiz(); };
+    return;
+  }
+  const q = QUIZ[qi];
+  box.innerHTML = `
+    <div class="qmeta"><span>${t("quizQ")} ${qi+1} / ${QUIZ.length}</span><span>⭐ ${qScore}</span></div>
+    <p class="qtext">${q[lang]}</p>
+    <div class="qopts">${q.o.map(o=>`<button class="qopt" data-o="${o}">${o}</button>`).join("")}</div>
+    <div class="qfb" id="qfb"></div>
+    <button class="btn" id="qNext" disabled>${qi===QUIZ.length-1?t("quizFinish"):t("quizNext")}</button>`;
+  qAnswered = false;
+  box.querySelectorAll(".qopt").forEach(b => b.onclick = () => {
+    if(qAnswered) return; qAnswered = true;
+    const ok = b.dataset.o === q.a;
+    if(ok) qScore++;
+    box.querySelectorAll(".qopt").forEach(x => {
+      x.disabled = true;
+      if(x.dataset.o === q.a) x.classList.add("right");
+      else if(x === b) x.classList.add("bad");
+    });
+    $("#qfb").innerHTML = ok ? `<span style="color:var(--c-cre)">${t("correct")}</span>` : `<span style="color:#e5484d">${t("wrong")} <b>${q.a}</b>.</span>`;
+    $("#qNext").disabled = false;
+    box.querySelector(".qmeta span:last-child").textContent = "⭐ " + qScore;
+  });
+  $("#qNext").onclick = () => { qi++; renderQuiz(); };
+}
+
+/* ---------------- INIT ---------------- */
+document.body.classList.toggle("dark", dark);
+renderAll();
+</script>
+</body>
+</html>
