@@ -135,7 +135,8 @@ h2{font-size:clamp(24px,3.4vw,32px);margin:0 0 8px;letter-spacing:-.4px}
 .full{grid-column:1/-1}
 
 .dg-wrap{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px;overflow-x:auto}
-svg.dg{display:block;width:100%;max-width:620px;margin:0 auto;height:auto;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.swipe{display:none;text-align:center;font-size:13px;color:var(--muted);margin-top:6px}
+svg.dg{display:block;width:100%;max-width:640px;margin:0 auto;height:auto;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .dg .node{fill:var(--node);stroke:var(--node-stroke);stroke-width:1.5}
 .dg .node.iface{stroke-dasharray:5 3;stroke:var(--fc)}
 .dg .node.hl{stroke:var(--fc);stroke-width:2.2}
@@ -146,7 +147,8 @@ svg.dg{display:block;width:100%;max-width:620px;margin:0 auto;height:auto;font-f
 .dg .edge.dash{stroke-dasharray:6 4}
 .dg .mk-hollow{fill:var(--node);stroke:var(--line);stroke-width:1.4}
 .dg .mk-open{fill:none;stroke:var(--line);stroke-width:1.6}
-.dg .elbl{fill:var(--fc);font-size:11px;font-weight:600;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.dg .elbl{fill:var(--fc);font-size:11.5px;font-weight:700}
+.dg .lbg{fill:var(--fs);stroke:var(--fc);stroke-width:1;stroke-opacity:.35}
 .dg .node{transition:transform .2s}
 .dg g.n:hover .node{stroke:var(--fc);stroke-width:2.4}
 
@@ -1370,50 +1372,122 @@ function highlight(code){
   return out + esc(code.slice(last));
 }
 
-function diagram(p){
-  const W = 540, N = {};
-  let maxY = 0;
+function diagram(p, widths){
+  const N = {};
   p.nodes.forEach(n => {
     const lines = n.l.split("|");
     const hdr = n.i ? 1 : 0;
     const h = 16 + (lines.length + hdr) * 17;
-    const w = n.w || 150;
+    const w = Math.max(n.w || 150, (widths && widths[n.id]) || 0);
     N[n.id] = {...n, lines, h, w, hdr};
-    maxY = Math.max(maxY, n.y + h/2);
   });
-  const H = Math.ceil(maxY + 16);
+  // label width: measured on screen when available, otherwise a safe estimate
+  const lw = i => (widths && widths["e"+i]) || ((p.edges[i][3]||"").length * 7.5 + 10);
+  const labelBetween = (a,b) => {
+    let m = 0;
+    p.edges.forEach((e,i) => {
+      if(e[3] && ((e[0]===a.id && e[1]===b.id) || (e[0]===b.id && e[1]===a.id))) m = Math.max(m, lw(i));
+    });
+    return m;
+  };
+  const arr = Object.values(N);
+  // 1) boxes side by side: leave room for each other and for any label between them
+  for(let pass=0; pass<8; pass++){
+    let moved = false;
+    arr.sort((a,b)=>a.x-b.x);
+    for(let i=0;i<arr.length;i++) for(let j=i+1;j<arr.length;j++){
+      const a=arr[i], b=arr[j];
+      if(Math.abs(a.y-b.y) >= (a.h+b.h)/2 + 4) continue;
+      const lab = labelBetween(a,b);
+      const gap = lab ? lab + 40 : 22;
+      const need = (a.x + a.w/2 + gap) - (b.x - b.w/2);
+      if(need > 0.5){ b.x += need; moved = true; }
+    }
+    if(!moved) break;
+  }
+  // 2) boxes stacked vertically: leave room for a label between them
+  for(let pass=0; pass<8; pass++){
+    let moved = false;
+    arr.sort((a,b)=>a.y-b.y);
+    for(let i=0;i<arr.length;i++) for(let j=i+1;j<arr.length;j++){
+      const a=arr[i], b=arr[j];
+      if(b.y <= a.y || Math.abs(a.x-b.x) >= (a.w+b.w)/2) continue;
+      const gap = labelBetween(a,b) ? 44 : 30;
+      const need = (a.y + a.h/2 + gap) - (b.y - b.h/2);
+      if(need > 0.5){ const cut=b.y; arr.forEach(n=>{ if(n.y>=cut) n.y += need; }); moved = true; }
+    }
+    if(!moved) break;
+  }
+  let minX=Infinity, maxX=-Infinity, maxY=0;
+  arr.forEach(n => { minX=Math.min(minX,n.x-n.w/2); maxX=Math.max(maxX,n.x+n.w/2); maxY=Math.max(maxY,n.y+n.h/2); });
   const clip = (a,b) => {
     const dx=b.x-a.x, dy=b.y-a.y;
     const hw=a.w/2+3, hh=a.h/2+3;
     const tt=Math.min(dx?hw/Math.abs(dx):Infinity, dy?hh/Math.abs(dy):Infinity);
     return [a.x+dx*tt, a.y+dy*tt];
   };
-  let s = `<svg class="dg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${p.name} diagram">
+  let s = `<svg class="dg" data-id="${p.id}" viewBox="${Math.floor(minX-14)} 0 ${Math.ceil(maxX-minX+28)} ${Math.ceil(maxY+16)}" role="img" aria-label="${p.name} diagram">
   <defs>
    <marker id="tri-${p.id}" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 Z" class="mk-hollow"/></marker>
    <marker id="arr-${p.id}" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L11,6 L1,11" class="mk-open"/></marker>
   </defs>`;
-  p.edges.forEach(([f,to,type,label]) => {
+  let labels = "";
+  p.edges.forEach(([f,to,type,label], i) => {
     const a=N[f], b=N[to];
     const [x1,y1]=clip(a,b), [x2,y2]=clip(b,a);
     const dashed = type==="impl"||type==="use";
     const mk = (type==="impl"||type==="ext") ? `tri-${p.id}` : `arr-${p.id}`;
     s += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" class="edge${dashed?" dash":""}" marker-end="url(#${mk})"/>`;
     if(label){
-      s += `<text class="elbl" x="${((x1+x2)/2).toFixed(1)}" y="${((y1+y2)/2-5).toFixed(1)}" text-anchor="middle">${esc(label)}</text>`;
+      const mx=(x1+x2)/2, my=(y1+y2)/2, w=lw(i);
+      // labels are drawn last, on a small pill, so boxes and lines never hide them
+      labels += `<g class="lb"><rect class="lbg" x="${(mx-w/2-5).toFixed(1)}" y="${(my-10).toFixed(1)}" width="${(w+10).toFixed(1)}" height="20" rx="10"/>`+
+                `<text class="elbl" data-e="${i}" x="${mx.toFixed(1)}" y="${(my+4).toFixed(1)}" text-anchor="middle">${esc(label)}</text></g>`;
     }
   });
-  Object.values(N).forEach(n => {
+  arr.forEach(n => {
     const x=n.x-n.w/2, y=n.y-n.h/2;
-    s += `<g class="n"><rect x="${x}" y="${y}" width="${n.w}" height="${n.h}" rx="10" class="node${n.i?" iface":""}"/>`;
+    s += `<g class="n" data-id="${n.id}"><rect x="${x}" y="${y}" width="${n.w}" height="${n.h}" rx="10" class="node${n.i?" iface":""}"/>`;
     let ty = y + 22;
     if(n.hdr){ s += `<text class="ni" x="${n.x}" y="${ty-4}" text-anchor="middle">${n.i===2?"«abstract»":"«interface»"}</text>`; ty += 13; }
-    n.lines.forEach((ln,i) => {
-      s += `<text class="${i===0?"nt":"ns"}" x="${n.x}" y="${ty + i*17}" text-anchor="middle">${esc(ln)}</text>`;
+    n.lines.forEach((ln,k) => {
+      s += `<text class="${k===0?"nt":"ns"}" x="${n.x}" y="${ty + k*17}" text-anchor="middle">${esc(ln)}</text>`;
     });
     s += `</g>`;
   });
-  return s + `</svg>`;
+  return s + labels + `</svg>`;
+}
+
+/* Measure real text widths (fonts differ per device), grow boxes, then fit the view */
+function fitDiagrams(){
+  document.querySelectorAll("svg.dg:not([data-fit])").forEach(svg => {
+    if(!svg.getBoundingClientRect().width) return;          // hidden tab: fit later
+    const p = P.find(x => x.id === svg.dataset.id);
+    const widths = {};
+    svg.querySelectorAll("g.n").forEach(g => {
+      let m = 0;
+      g.querySelectorAll("text").forEach(tx => { m = Math.max(m, tx.getComputedTextLength()); });
+      widths[g.dataset.id] = Math.ceil(m + 30);
+    });
+    svg.querySelectorAll("text.elbl").forEach(tx => { widths["e"+tx.dataset.e] = Math.ceil(tx.getComputedTextLength() + 4); });
+    const holder = document.createElement("div");
+    holder.innerHTML = diagram(p, widths);
+    const fresh = holder.firstElementChild;
+    svg.replaceWith(fresh);
+    const bb = fresh.getBBox();
+    const pad = 14;
+    fresh.setAttribute("viewBox", `${Math.floor(bb.x-pad)} ${Math.floor(bb.y-pad)} ${Math.ceil(bb.width+pad*2)} ${Math.ceil(bb.height+pad*2)}`);
+    fresh.dataset.fit = "1";
+    // keep text readable on phones: never shrink below ~85% of real size
+    fresh.style.minWidth = Math.round(Math.min((bb.width+pad*2)*0.85, 600)) + "px";
+    const wrap = fresh.closest(".dg-wrap");
+    if(wrap){
+      let hint = wrap.nextElementSibling;
+      if(!hint || !hint.classList.contains("swipe")){ hint = document.createElement("div"); hint.className = "swipe"; wrap.after(hint); }
+      hint.textContent = lang==="hi" ? "↔ Poora diagram dekhne ke liye side mein swipe karo" : "↔ Swipe sideways to see the full diagram";
+      hint.style.display = wrap.scrollWidth > wrap.clientWidth + 2 ? "block" : "none";
+    }
+  });
 }
 
 /* ---------------- RENDER ---------------- */
@@ -1484,6 +1558,7 @@ function renderList(){
       </div>
     </article>`;
   }).join("");
+  requestAnimationFrame(fitDiagrams);
 }
 
 function renderProgress(){
@@ -1607,6 +1682,7 @@ function renderQuiz(){
 /* ---------------- INIT ---------------- */
 document.body.classList.toggle("dark", dark);
 renderAll();
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>{ document.querySelectorAll('svg.dg[data-fit]').forEach(x=>x.removeAttribute('data-fit')); fitDiagrams(); });
 </script>
 </body>
 </html>
